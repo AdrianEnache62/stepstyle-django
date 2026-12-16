@@ -1,0 +1,26 @@
+{% extends "aplicatie_exemplu/baza.html" %}
+
+{% block title %}Coș virtual - {{ nume_magazin|default:"Magazin de Încălțăminte" }}{% endblock %}
+
+{% block content %}
+    {% comment %} --- Laborator 2, task 1, cer: 5, 7 {% endcomment %}
+    <section id="cos-virtual">
+        <h2>Coșul tău virtual</h2>
+        <p>Momentan ai <strong>{{ produse_cos|length }}</strong> produse în coșul de cumpărături.</p>
+
+        {% if produse_cos %}
+            <ul>
+                {% for item in produse_cos %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Nu ai adăugat încă niciun produs în coș.</p>
+        {% endif %}
+
+        <p style="margin-top: 12px;">
+            <a href="{% url 'produse' %}">Înapoi la lista de produse</a>
+        </p>
+    </section>
+    {% comment %} --- {% endcomment %}
+{% endblock %}

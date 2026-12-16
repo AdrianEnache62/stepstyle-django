@@ -1,0 +1,25 @@
+{% extends "aplicatie_exemplu/baza.html" %}
+
+{% block title %}Livrare și Retur - {{ nume_magazin|default:"Magazin de Încălțăminte" }}{% endblock %}
+
+{% block content %}
+    {% comment %} --- Laborator 2, task 1, cer: 4, 7 {% endcomment %}
+    <section id="livrare">
+        <h2>Informații despre livrare</h2>
+        <ul>
+            <li><strong>Livrare prin curier rapid:</strong> 1–2 zile lucrătoare oriunde în România.</li>
+            <li><strong>Cost transport:</strong> 19 RON pentru comenzi sub 250 RON; <strong>Gratuit</strong> peste 250 RON.</li>
+            <li><strong>Verificare colet:</strong> Posibilitate de deschidere a coletului la livrare.</li>
+        </ul>
+    </section>
+
+    <section id="retur">
+        <h2>Politica de retur și schimb</h2>
+        <ul>
+            <li><strong>Termen de retur:</strong> 30 de zile calendaristice de la primirea comenzii.</li>
+            <li><strong>Schimb de mărime:</strong> Primul schimb de mărime este gratuit.</li>
+            <li><strong>Condiții:</strong> Produsul trebuie returnat nepurtat, în ambalajul original.</li>
+        </ul>
+    </section>
+    {% comment %} --- {% endcomment %}
+{% endblock %}

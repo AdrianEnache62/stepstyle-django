@@ -1,5 +1,6 @@
 {% extends "aplicatie_exemplu/baza.html" %}
 {% block content %}
+{% comment %} --- Laborator 6, task Task, cer: 5 {% endcomment %}
 <div style="max-width: 700px; margin: 20px auto; padding: 20px; background: #fff; border-radius: 10px;">
     <h1>Profilul meu (date din sesiune)</h1>
 
@@ -32,4 +33,5 @@
         <a href="{% url 'schimbare_parola' %}" style="padding: 8px 16px; background: #374151; color: #fff; text-decoration: none; border-radius: 6px;">Schimbă parola</a>
     </div>
 </div>
+{% comment %} --- {% endcomment %}
 {% endblock %}

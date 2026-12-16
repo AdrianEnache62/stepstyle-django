@@ -1,6 +1,7 @@
+# --- Laborator 1, cer: 8
 def get_ip(request):
     req_headers = request.META
-    str_lista_ip = request.META.get('HTTP_X_FORWARDER_FOR')
+    str_lista_ip = request.META.get('HTTP_X_FORWARDED_FOR')
     if str_lista_ip:
         return str_lista_ip.split(',')[-1].strip()
     else:
@@ -14,3 +15,4 @@ class IpMiddleware:
         request.ip_client = get_ip(request)
         response = self.get_response(request)
         return response
+# ---

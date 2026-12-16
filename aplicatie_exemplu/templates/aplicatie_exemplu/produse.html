@@ -4,6 +4,7 @@
 {% block content %}
 <div style="max-width: 1100px; margin: 20px auto; padding: 0 16px;">
 
+    {% comment %} --- Laborator 4, task QuerySets, cer: 7, 9, 10 {% endcomment %}
     {% if categorie_curenta %}
         <div style="padding: 16px; border-left: 6px solid {{ categorie_curenta.culoare }}; background: #f8f9fa; margin-bottom: 20px; border-radius: 6px;">
             <h1 style="margin: 0; color: {{ categorie_curenta.culoare }};">
@@ -16,7 +17,9 @@
     {% else %}
         <h1>Toate produsele</h1>
     {% endif %}
+    {% comment %} --- {% endcomment %}
 
+    {% comment %} --- Laborator 5, task 2, cer: 1, 2, 9, 10 {% endcomment %}
     <form method="get" id="form-filtre" style="background: #f8f9fa; padding: 16px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ddd;">
         {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
         {% if coloana %}<input type="hidden" name="coloana" value="{{ coloana }}">{% endif %}
@@ -55,7 +58,9 @@
         }
     });
     </script>
+    {% comment %} --- {% endcomment %}
 
+    {% comment %} --- Laborator 4, task QuerySets, cer: 3 {% endcomment %}
     <form method="get" style="margin-bottom: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
         {% for t in taguri_active %}
             <input type="hidden" name="tag" value="{{ t }}">
@@ -74,7 +79,9 @@
         </select>
         <button type="submit">Aplică</button>
     </form>
+    {% comment %} --- {% endcomment %}
 
+    {% comment %} --- Laborator 4, task QuerySets, cer: 5 {% endcomment %}
     {% if taguri_cu_link_eliminare %}
         <div style="margin-bottom: 16px;">
             <strong>Taguri active:</strong>
@@ -85,8 +92,10 @@
             {% endfor %}
         </div>
     {% endif %}
+    {% comment %} --- {% endcomment %}
 
     {% if total_produse > 0 %}
+        {% comment %} --- Laborator 4, task QuerySets, cer: 6 {% endcomment %}
         <p>Se afișează produsele între <strong>{{ pagina.start_index }}</strong> și <strong>{{ pagina.end_index }}</strong> din totalul de <strong>{{ total_produse }}</strong> produse.</p>
 
         <div style="margin-bottom: 16px;">
@@ -98,9 +107,10 @@
                 | <a href="?{% if qs_baza %}{{ qs_baza }}&{% endif %}pagina={{ pagina.next_page_number }}">Următor &raquo;</a>
             {% endif %}
         </div>
+        {% comment %} --- {% endcomment %}
 
+        {% comment %} --- Laborator 4, task QuerySets, cer: 1, 2, 4, 5, 9, 10 {% endcomment %}
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px;">
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px;">
             {% for prod in pagina.object_list %}
                 <div style="border: 2px solid {{ prod.categorie.culoare }}; border-radius: 10px; padding: 14px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.08);">
                     {% if prod.imagine_principala and prod.imagine_principala.imagine %}
@@ -142,7 +152,9 @@
                 </div>
             {% endfor %}
         </div>
+        {% comment %} --- {% endcomment %}
 
+        {% comment %} --- Laborator 4, task QuerySets, cer: 6 {% endcomment %}
         <div style="margin-top: 20px;">
             <span>Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }}</span>
             {% if pagina.has_previous %}
@@ -152,8 +164,11 @@
                 | <a href="?{% if qs_baza %}{{ qs_baza }}&{% endif %}pagina={{ pagina.next_page_number }}">Următor &raquo;</a>
             {% endif %}
         </div>
+        {% comment %} --- {% endcomment %}
     {% else %}
+        {% comment %} --- Laborator 5, task 2, cer: 2 {% endcomment %}
         <p>Nu există produse care să corespundă criteriilor selectate.</p>
+        {% comment %} --- {% endcomment %}
     {% endif %}
 
 </div>

@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+from django.contrib.messages import constants as message_constants
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -38,7 +39,12 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.postgres',
+    # --- Laborator 1, cer: 1
     'aplicatie_exemplu',
+    # ---
+    # --- Laborator 9, task 1, cer: 1
+    'django.contrib.sitemaps',
+    # ---
 ]
 
 MIDDLEWARE = [
@@ -49,7 +55,9 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # --- Laborator 1, cer: 8
     'aplicatie_exemplu.middleware.IpMiddleware',
+    # ---
 ]
 
 ROOT_URLCONF = 'nume_proiect.urls'
@@ -64,8 +72,12 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                # --- Laborator 2, task 2, cer: 6
                 'aplicatie_exemplu.ctx_processors.date_firma',
+                # ---
+                # --- Laborator 4, task QuerySets, cer: 8
                 'aplicatie_exemplu.context_processors.categorii_meniu',
+                # ---
             ],
         },
     },
@@ -77,6 +89,7 @@ WSGI_APPLICATION = 'nume_proiect.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+# --- Laborator 3, task 2, cer: 1
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
@@ -90,6 +103,7 @@ DATABASES = {
         'PORT': '5432',
     }
 }
+# ---
 
 
 # Password validation
@@ -141,6 +155,7 @@ MAILERS = {
     },
 }
 
+# --- Laborator 2, task 2, cer: 6
 DATE_FIRMA = {
     'nume': 'StepStyle Încălțăminte S.R.L.',
     'an_infiintare': 2021,
@@ -149,13 +164,15 @@ DATE_FIRMA = {
     'email': 'contact@stepstyle.ro',
     'cui': 'RO12345678',
 }
+# ---
 
-STOC_MIN = 5            
-PROD_PER_PAG = 5        
-K_PRODUSE_SIMILARE = 3  
+# --- Laborator 4, task QuerySets, cer: 2, 4, 6
+STOC_MIN = 5
+PROD_PER_PAG = 5
+K_PRODUSE_SIMILARE = 3
+# ---
 
-from django.contrib.messages import constants as message_constants
-
+# --- Laborator 5, task 1, cer: 1, 2
 MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
 MESSAGE_LEVEL = message_constants.DEBUG
 
@@ -166,5 +183,57 @@ MESSAGE_TAGS = {
     message_constants.WARNING: 'msg-warning',
     message_constants.ERROR: 'msg-error',
 }
+# ---
 
+# --- Laborator 6, task Task, cer: 2
 AUTH_USER_MODEL = 'aplicatie_exemplu.CustomUser'
+# ---
+
+# --- Laborator 7, task 4, cer: 1, 2
+# Backend-ul de e-mail este configurat sus prin MAILERS (Django 6.1)
+ADMINS = [
+    ('Admin Magazin', 'admin@magazin-incaltaminte.ro'),
+]
+SERVER_EMAIL = 'server@magazin-incaltaminte.ro'
+EMAIL_SUBJECT_PREFIX = '[Magazin Încălțăminte] '
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {module} {message}',
+            'style': '{',
+        },
+        'simple': {
+            'format': '{levelname} {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'level': 'DEBUG',
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+        'file': {
+            'level': 'ERROR',
+            'class': 'logging.FileHandler',
+            'filename': 'errors.log',
+            'formatter': 'simple',
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console', 'file'],
+            'level': 'INFO',
+            'propagate': True,
+        },
+        'aplicatie_exemplu': {
+            'handlers': ['console', 'file'],
+            'level': 'DEBUG',
+            'propagate': False,
+        },
+    },
+}
+# ---

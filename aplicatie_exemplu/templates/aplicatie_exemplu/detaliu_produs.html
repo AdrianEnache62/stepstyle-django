@@ -5,6 +5,7 @@
 <div style="max-width: 900px; margin: 20px auto; padding: 0 16px;">
     <a href="{% url 'produse' %}">&laquo; Înapoi la toate produsele</a>
 
+    {% comment %} --- Laborator 4, task QuerySets, cer: 2, 4, 10 {% endcomment %}
     <div style="display: flex; gap: 24px; margin-top: 16px; flex-wrap: wrap;">
         <div style="flex: 1; min-width: 280px;">
             {% if produs.imagine_principala and produs.imagine_principala.imagine %}
@@ -52,7 +53,9 @@
             {% endif %}
         </div>
     </div>
+    {% comment %} --- {% endcomment %}
 
+    {% comment %} --- Laborator 4, task QuerySets, cer: 2 {% endcomment %}
     {% if produse_similare %}
         <hr style="margin: 30px 0;">
         <h2>Produse din aceeași categorie</h2>
@@ -70,5 +73,6 @@
             {% endfor %}
         </div>
     {% endif %}
+    {% comment %} --- {% endcomment %}
 </div>
 {% endblock %}

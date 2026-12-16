@@ -1,0 +1,49 @@
+{% extends "aplicatie_exemplu/baza.html" %}
+
+{% block title %}Ghid de mărimi - {{ nume_magazin|default:"Magazin de Încălțăminte" }}{% endblock %}
+
+{% block content %}
+    {% comment %} --- Laborator 2, task 1, cer: 3, 7 {% endcomment %}
+    <section id="ghid-marimi">
+        <h2>Ghid de mărimi</h2>
+        <p>Măsoară lungimea tălpii de la călcâi până la vârful degetului mare și alege mărimea corespunzătoare:</p>
+
+        <table style="width: 100%; border-collapse: collapse; margin-top: 12px; text-align: center;">
+            <thead>
+                <tr style="background-color: #1f2937; color: white;">
+                    <th style="padding: 8px; border: 1px solid #ddd;">Mărime EU</th>
+                    <th style="padding: 8px; border: 1px solid #ddd;">Mărime UK</th>
+                    <th style="padding: 8px; border: 1px solid #ddd;">Lungime talpă (cm)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="padding: 8px; border: 1px solid #ddd;">36</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">3.5</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">23.0 cm</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; border: 1px solid #ddd;">38</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">5</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">24.5 cm</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; border: 1px solid #ddd;">40</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">6.5</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">26.0 cm</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; border: 1px solid #ddd;">42</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">8</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">27.0 cm</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; border: 1px solid #ddd;">44</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">9.5</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">28.5 cm</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+    {% comment %} --- {% endcomment %}
+{% endblock %}

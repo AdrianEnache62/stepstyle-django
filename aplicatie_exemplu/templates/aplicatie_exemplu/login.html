@@ -1,5 +1,6 @@
 {% extends "aplicatie_exemplu/baza.html" %}
 {% block content %}
+{% comment %} --- Laborator 6, task Task, cer: 4 {% endcomment %}
 <div style="max-width: 450px; margin: 20px auto; padding: 20px; background: #fff; border-radius: 10px;">
     <h1>Autentificare</h1>
     <form method="post">
@@ -9,4 +10,5 @@
     </form>
     <p style="margin-top: 12px;">Nu ai cont? <a href="{% url 'inregistrare' %}">Înregistrează-te aici</a>.</p>
 </div>
+{% comment %} --- {% endcomment %}
 {% endblock %}

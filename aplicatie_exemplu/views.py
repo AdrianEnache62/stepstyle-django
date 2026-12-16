@@ -1,36 +1,41 @@
-import json
-import os
-import re
-import time
 from datetime import datetime
-from django.core.files.storage import FileSystemStorage
-from .models import Departament, TipMesaj
-from .forms import ContactForm, calculeaza_varsta_ani_luni, genereaza_cod_cerere
-
+import logging
 import random
-from urllib.parse import urlencode
+from decimal import Decimal
 from django.conf import settings
+from django.core.mail import mail_admins
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.shortcuts import render, get_object_or_404
-from .models import Produs, Categorie
-
+from django.http import HttpResponse, HttpResponseForbidden
+from django.shortcuts import render, redirect
+from django.template.loader import render_to_string
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
-from .models import Profil
-from .forms import InregistrareForm, LoginPersonalizatForm, EditareDateForm
-from decimal import Decimal
-from django.shortcuts import redirect
-from .forms import ProdusModelForm
-from .forms import FiltruProduseForm
+from django.contrib.auth.models import Group, Permission
 from django.contrib import messages
-from django.shortcuts import render
-from django.http import HttpResponse
-from datetime import datetime
+from .models import Produs, Categorie, Profil
+from .forms import (
+    InregistrareForm,
+    LoginPersonalizatForm,
+    EditareDateForm,
+    ProdusModelForm,
+    FiltruProduseForm,
+)
 
+
+# --- Laborator 7, task 4, cer: 2
+logger = logging.getLogger('aplicatie_exemplu')
+# ---
+
+
+# --- Laborator 1, cer: 3
 ZILE_RO = ["Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă", "Duminică"]
 LUNI_RO = ["", "Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"]
+# ---
 
+
+# --- Laborator 4, task QuerySets, cer: 1, 3, 4, 5, 6, 7, 9
+# --- Laborator 5, task 2, cer: 2, 3, 7, 8, 9
 def _randare_lista_produse(request, queryset, categorie_curenta=None):
     if request.GET:
         form = FiltruProduseForm(request.GET, categorie_fixa=categorie_curenta)
@@ -40,6 +45,7 @@ def _randare_lista_produse(request, queryset, categorie_curenta=None):
             initial['categorie'] = categorie_curenta.pk
         form = FiltruProduseForm(initial=initial, categorie_fixa=categorie_curenta)
 
+    # --- Laborator 5, task 2, cer: 9
     if categorie_curenta and 'categorie' in request.GET:
         cat_trimisa = request.GET.get('categorie')
         if str(cat_trimisa) != str(categorie_curenta.pk):
@@ -47,10 +53,21 @@ def _randare_lista_produse(request, queryset, categorie_curenta=None):
                 request,
                 "Eroare de securitate: valoarea categoriei a fost modificată ilegal! Filtrarea a fost păstrată pe categoria curentă.",
             )
+            # --- Laborator 7, task 4, cer: 1, 2
+            logger.warning(f"Tentativă de modificare categorie în URL de la IP {request.ip_client}.")
+            mail_admins(
+                subject="Alertă securitate filtrare categorie",
+                message=f"S-a încercat modificarea categoriei în URL pentru {categorie_curenta.nume} de la IP {request.ip_client}.",
+                html_message=f"<p><strong>Alertă securitate!</strong> Modificare ilegală a categoriei <b>{categorie_curenta.nume}</b> de la IP {request.ip_client}.</p>",
+                fail_silently=True,
+            )
+            # ---
+    # ---
 
     prod_per_pag = settings.PROD_PER_PAG
     coloane = 3
 
+    # --- Laborator 5, task 2, cer: 2, 6, 7, 8
     if request.GET and form.is_valid():
         cd = form.cleaned_data
         if cd.get('nume'):
@@ -97,11 +114,15 @@ def _randare_lista_produse(request, queryset, categorie_curenta=None):
                 )
                 request.session['ultima_paginare'] = noua_paginare
             prod_per_pag = noua_paginare
+    # ---
 
+    # --- Laborator 4, task QuerySets, cer: 5
     taguri_active = request.GET.getlist('tag')
     for tag in taguri_active:
         queryset = queryset.filter(taguri__contains=[tag])
+    # ---
 
+    # --- Laborator 4, task QuerySets, cer: 3
     sort = request.GET.get('sort', '')
     coloana = request.GET.get('coloana', 'nume')
     coloane_permise = ['nume', 'pret', 'data_adaugarii', 'stoc']
@@ -112,15 +133,19 @@ def _randare_lista_produse(request, queryset, categorie_curenta=None):
         queryset = queryset.order_by(coloana)
     elif sort == 'd':
         queryset = queryset.order_by(f'-{coloana}')
+    # ---
 
     queryset = queryset.distinct()
 
+    # --- Laborator 5, task 1, cer: 1
     total_produse = queryset.count()
     if total_produse == 0:
         messages.warning(request, "Nu a fost găsit niciun produs pentru filtrele selectate.")
     elif taguri_active or sort:
         messages.success(request, f"Filtrarea/sortarea a fost aplicată cu succes ({total_produse} produse găsite).")
+    # ---
 
+    # --- Laborator 4, task QuerySets, cer: 6
     paginator = Paginator(queryset, prod_per_pag)
     nr_pagina = request.GET.get('pagina', 1)
 
@@ -134,7 +159,9 @@ def _randare_lista_produse(request, queryset, categorie_curenta=None):
     params_fara_pagina = request.GET.copy()
     params_fara_pagina.pop('pagina', None)
     qs_baza = params_fara_pagina.urlencode()
+    # ---
 
+    # --- Laborator 4, task QuerySets, cer: 5
     taguri_cu_link_eliminare = []
     for t in taguri_active:
         params = request.GET.copy()
@@ -142,6 +169,7 @@ def _randare_lista_produse(request, queryset, categorie_curenta=None):
         lista_noua = [x for x in taguri_active if x != t]
         params.setlist('tag', lista_noua)
         taguri_cu_link_eliminare.append((t, params.urlencode()))
+    # ---
 
     return render(request, 'aplicatie_exemplu/produse.html', {
         'form': form,
@@ -156,19 +184,27 @@ def _randare_lista_produse(request, queryset, categorie_curenta=None):
         'taguri_cu_link_eliminare': taguri_cu_link_eliminare,
         'qs_baza': qs_baza,
     })
+# ---
 
 
+# --- Laborator 4, task QuerySets, cer: 1
+# --- Laborator 5, task 1, cer: 1
 def lista_produse(request):
     produse = Produs.objects.select_related('categorie', 'brand', 'imagine_principala').all()
+    logger.debug(f"Listare produse accesată ({produse.count()} produse).")
     messages.debug(request, f"[DEBUG] Catalog încărcat: {produse.count()} produse în baza de date.")
     messages.info(request, "Poți sorta produsele sau filtra după taguri direct din această pagină.")
     return _randare_lista_produse(request, produse)
+# ---
 
 
+# --- Laborator 4, task QuerySets, cer: 7, 9
+# --- Laborator 5, task 1, cer: 1
 def produse_categorie(request, nume_categorie):
     try:
         categorie = Categorie.objects.get(nume=nume_categorie)
     except Categorie.DoesNotExist:
+        logger.error(f"Categoria inexistentă accesată: {nume_categorie}")
         messages.error(request, f"Categoria «{nume_categorie}» nu există.")
         return render(request, 'aplicatie_exemplu/eroare_produs.html', {'id_cautat': nume_categorie}, status=404)
 
@@ -176,8 +212,11 @@ def produse_categorie(request, nume_categorie):
     messages.debug(request, f"[DEBUG] Filtru categorie aplicat: {categorie.nume} (ID={categorie.pk}).")
     messages.info(request, f"Vizualizezi produsele din categoria {categorie.nume}.")
     return _randare_lista_produse(request, produse, categorie_curenta=categorie)
+# ---
 
 
+# --- Laborator 4, task QuerySets, cer: 2
+# --- Laborator 5, task 1, cer: 1
 def detaliu_produs(request, pk):
     try:
         produs = (
@@ -186,6 +225,7 @@ def detaliu_produs(request, pk):
             .get(pk=pk)
         )
     except Produs.DoesNotExist:
+        logger.error(f"Produs inexistent accesat: pk={pk}")
         messages.error(request, f"Eroare: produsul cu ID-ul {pk} nu există în magazin.")
         return render(request, 'aplicatie_exemplu/eroare_produs.html', {'id_cautat': pk}, status=404)
 
@@ -207,10 +247,14 @@ def detaliu_produs(request, pk):
         'stoc_min': settings.STOC_MIN,
         'produse_similare': produse_similare,
     })
+# ---
 
+
+# --- Laborator 1, cer: 3, 4, 5, 6, 7, 9, 10
 class Accesare:
     contor_id = 0
-    
+    lista_accesari = []
+
     def __init__(self, ip_client, url, cale, parametri={}):
         Accesare.contor_id += 1
         self.id = Accesare.contor_id
@@ -219,35 +263,37 @@ class Accesare:
         self.cale = cale
         self.parametri = dict(parametri)
         self.data = datetime.now()
-    
+        Accesare.lista_accesari.append(self)
+
     def lista_parametri(self):
         rezultat = []
         for cheie, valoare in self.parametri.items():
             if valoare == "" or valoare is None:
-                rezultat.append((cheie,None))
+                rezultat.append((cheie, None))
             else:
-                rezultat.append((cheie,valoare))
+                rezultat.append((cheie, valoare))
         return rezultat
-    
+
     def string_url(self):
         return self.url
-    
+
     def pagina(self):
         return self.cale
-    
+
     def calculeaza_data(self, tip=""):
         zi_sapt = ZILE_RO[self.data.weekday()]
         luna = LUNI_RO[self.data.month]
-        
+        ora = self.data.strftime("%H:%M:%S")
+
         if tip == "zi":
-            rezultat = f"{self.data.day} {luna} {self.data.year}"
-        elif tip == "timp":
-            rezultat = self.data.strftime("%H:%M:%S")
-        else:
             rezultat = f"{zi_sapt}, {self.data.day} {luna} {self.data.year}"
-            
+        elif tip == "timp":
+            rezultat = ora
+        else:
+            rezultat = f"{zi_sapt}, {self.data.day} {luna} {self.data.year}, {ora}"
+
         return f"<section><h2>Data si ora </h2><p>{rezultat}</p></section>"
-    
+
     def __str__(self):
         return (
             f"id: {self.id} | "
@@ -257,7 +303,10 @@ class Accesare:
             f"calculeaza_data: {self.calculeaza_data()} | "
             f"lista_parametri: {self.lista_parametri()}"
         )
+# ---
 
+
+# --- Laborator 1, cer: 2, 8, 9
 def index(request):
     accesare = Accesare(
         ip_client=request.ip_client,
@@ -267,7 +316,10 @@ def index(request):
     )
     print(accesare)
     return render(request, "aplicatie_exemplu/index.html")
+# ---
 
+
+# --- Laborator 1, cer: 2, 8, 9, 10
 def info(request):
     accesare = Accesare(
         ip_client=request.ip_client,
@@ -279,9 +331,13 @@ def info(request):
 
     tip_data = request.GET.get("data", "")
     sectiune_data = accesare.calculeaza_data(tip_data)
-    
-    return render(request, "aplicatie_exemplu/info.html", {"sectiune_data": sectiune_data})
 
+    return render(request, "aplicatie_exemplu/info.html", {"sectiune_data": sectiune_data})
+# ---
+
+
+# --- Laborator 2, task 1, cer: 1, 7
+# --- Laborator 2, task 2, cer: 7
 def despre(request):
     accesare = Accesare(
         ip_client=request.ip_client,
@@ -291,8 +347,45 @@ def despre(request):
     )
     print(accesare)
     return render(request, "aplicatie_exemplu/despre.html")
-    
+# ---
 
+
+# --- Laborator 2, task 1, cer: 2, 3, 4, 5, 6, 7
+def istoric(request):
+    return render(request, "aplicatie_exemplu/istoric.html")
+
+
+def ghid_marimi(request):
+    return render(request, "aplicatie_exemplu/ghid_marimi.html")
+
+
+def livrare_retur(request):
+    return render(request, "aplicatie_exemplu/livrare_retur.html")
+
+
+def cos_virtual(request):
+    produse_cos = request.session.get("cos_virtual", [])
+    return render(request, "aplicatie_exemplu/cos_virtual.html", {
+        "produse_cos": produse_cos
+    })
+
+
+def log(request):
+    accesare = Accesare(
+        ip_client=request.ip_client,
+        url=request.get_full_path(),
+        cale=request.path,
+        parametri=request.GET.dict()
+    )
+    print(accesare)
+    return render(request, "aplicatie_exemplu/log.html", {
+        "accesari": Accesare.lista_accesari
+    })
+# ---
+
+
+# --- Laborator 2, task 1, cer: 6
+# --- Laborator 2, task 2, cer: 10
 def in_lucru(request):
     accesare = Accesare(
         ip_client=request.ip_client,
@@ -302,146 +395,28 @@ def in_lucru(request):
     )
     print(accesare)
     return render(request, "aplicatie_exemplu/in_lucru.html")
-
-def _preproceseaza_mesaj_html(text):
-    linii = [re.sub(r'[ \t]+', ' ', l).strip() for l in text.splitlines() if l.strip()]
-    text_curat = '\n'.join(linii)
-
-    def _cap(match):
-        return match.group(1) + match.group(2).upper()
-
-    text_curat = re.sub(r'(\.{3}\s*|[.?!]\s+)([a-zǎăâîșț])', _cap, text_curat)
-    paragrafe = [f"<p>{linie}</p>" for linie in text_curat.splitlines() if linie]
-    return ''.join(paragrafe)
+# ---
 
 
-def _obtine_ip(request):
-    x_forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
-    if x_forwarded:
-        return x_forwarded.split(',')[0].strip()
-    return request.META.get('REMOTE_ADDR', 'necunoscut')
+# --- Laborator 2, task 1, cer: 9, 10
+def afis_cod_promotional(request, cod):
+    return HttpResponse(f"<b>Cod promoțional aplicat:</b> {cod}")
+# ---
 
 
-def contact_view(request):
-    harta_departamente = {
-        tm.nume: list(tm.departamente.values_list('nume', flat=True))
-        for tm in TipMesaj.objects.prefetch_related('departamente').all()
-    }
-
-    if request.method == 'POST':
-        form = ContactForm(request.POST, request.FILES)
-        if form.is_valid():
-            cd = form.cleaned_data
-            tip_obj = TipMesaj.objects.get(nume=cd['tip_mesaj'])
-
-            ani, luni = calculeaza_varsta_ani_luni(cd['data_nasterii'])
-            varsta_str = f"{ani} de ani și {luni} luni"
-            mesaj_html = _preproceseaza_mesaj_html(cd['mesaj'])
-            este_urgent = (cd['min_zile_asteptare'] == tip_obj.min_zile_asteptare)
-
-            baza_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Mesaje_nerezolvate')
-            try:
-                os.mkdir(baza_dir)
-            except FileExistsError:
-                pass
-
-            for dep in Departament.objects.all():
-                dep_dir = os.path.join(baza_dir, dep.nume)
-                try:
-                    os.mkdir(dep_dir)
-                except FileExistsError:
-                    pass
-
-            folder_dest = os.path.join(baza_dir, cd['departament'])
-            try:
-                os.mkdir(folder_dest)
-            except FileExistsError:
-                pass
-
-            imagini_salvate = []
-            fs = FileSystemStorage(location=os.path.join(settings.MEDIA_ROOT, 'contact_imagini'))
-            for cheie in ('imagine_1', 'imagine_2', 'imagine_3'):
-                fisier = cd.get(cheie)
-                if fisier:
-                    nume_salvat = fs.save(fisier.name, fisier)
-                    imagini_salvate.append(nume_salvat)
-
-            acum = datetime.now()
-            ts = int(time.time())
-            sufix_urgent = '_urgent' if este_urgent else ''
-            nume_fisier = f"mesaj_{ts}{sufix_urgent}.json"
-
-            date_json = {
-                'nume': cd['nume'],
-                'prenume': cd['prenume'],
-                'cnp': cd['cnp'],
-                'varsta': varsta_str,
-                'email': cd['email'],
-                'telefon': cd['telefon'],
-                'tip_mesaj': cd['tip_mesaj'],
-                'departament': cd['departament'],
-                'subiect': cd['subiect'],
-                'min_zile_asteptare': cd['min_zile_asteptare'],
-                'mesaj': mesaj_html,
-                'imagini': imagini_salvate,
-                'acord_gdpr': cd['acord_gdpr'],
-                'cod_cerere': cd['cod_cerere'],
-                'urgent': este_urgent,
-                'ip': _obtine_ip(request),
-                'data_sosire': acum.strftime('%Y-%m-%d'),
-                'ora_sosire': acum.strftime('%H:%M:%S'),
-            }
-
-            cale_fisier = os.path.join(folder_dest, nume_fisier)
-            with open(cale_fisier, 'w', encoding='utf-8') as f:
-                json.dump(date_json, f, ensure_ascii=False, indent=4)
-
-            messages.success(request, f"Mesajul tău a fost trimis cu succes către {cd['departament']}! (Fișier: {nume_fisier})")
-            form = ContactForm(initial={'cod_cerere': genereaza_cod_cerere()})
-        else:
-            messages.error(request, "Formularul conține erori. Verifică câmpurile marcate cu roșu.")
-    else:
-        form = ContactForm(initial={'cod_cerere': genereaza_cod_cerere()})
-
-    return render(request, 'aplicatie_exemplu/contact.html', {
-        'form': form,
-        'harta_departamente_json': json.dumps(harta_departamente),
-    })
-
-
-def mesaje_view(request):
-    departamente = list(Departament.objects.values_list('nume', flat=True))
-    dep_selectat = request.GET.get('departament', '')
-    data_filtru = request.GET.get('data', '').strip()  # accepta YYYY, YYYY-MM sau YYYY-MM-DD
-
-    baza_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Mesaje_nerezolvate')
-    mesaje_gasite = []
-
-    if dep_selectat:
-        folder_dep = os.path.join(baza_dir, dep_selectat)
-        if os.path.isdir(folder_dep):
-            for nume_fis in sorted(os.listdir(folder_dep), reverse=True):
-                if not nume_fis.endswith('.json'):
-                    continue
-                with open(os.path.join(folder_dep, nume_fis), 'r', encoding='utf-8') as f:
-                    obj = json.load(f)
-                data_msg = obj.get('data_sosire', '')
-                if not data_filtru or data_msg.startswith(data_filtru):
-                    mesaje_gasite.append({
-                        'fisier': nume_fis,
-                        'urgent': obj.get('urgent', False),
-                        'tip_mesaj': obj.get('tip_mesaj', ''),
-                        'campuri': list(obj.items()),
-                    })
-
-    return render(request, 'aplicatie_exemplu/mesaje.html', {
-        'departamente': departamente,
-        'dep_selectat': dep_selectat,
-        'data_filtru': data_filtru,
-        'mesaje_gasite': mesaje_gasite,
-    })
-
+# --- Laborator 5, task 4, cer: 1, 3, 10
+# --- Laborator 8, task 1, cer: 1
 def adauga_produs(request):
+    if not request.user.has_perm('aplicatie_exemplu.add_produs'):
+        raspuns = render_to_string(
+            'aplicatie_exemplu/403.html',
+            {
+                'mesaj_eroare': 'Nu ai permisiunea de a adăuga produse în catalog (aplicatie_exemplu.add_produs).',
+            },
+            request=request,
+        )
+        return HttpResponseForbidden(raspuns)
+
     if request.method == 'POST':
         form = ProdusModelForm(request.POST)
         if form.is_valid():
@@ -452,6 +427,9 @@ def adauga_produs(request):
             produs.in_stoc = produs.stoc > 0
             produs.save()
             form.save_m2m()
+            # --- Laborator 7, task 4, cer: 2
+            logger.info(f"Produs nou adăugat: {produs.nume} (preț={produs.pret} RON).")
+            # ---
             messages.success(
                 request,
                 f"Produsul «{produs.nume}» a fost adăugat cu succes la prețul calculat de {produs.pret} RON!",
@@ -463,8 +441,10 @@ def adauga_produs(request):
         form = ProdusModelForm()
 
     return render(request, 'aplicatie_exemplu/adauga_produs.html', {'form': form})
+# ---
 
 
+# --- Laborator 6, task Task, cer: 5
 def _salveaza_date_user_in_sesiune(request, user):
     """Salvează datele utilizatorului (și ale profilului, dacă există) în sesiune."""
     date_user = {
@@ -491,8 +471,10 @@ def _salveaza_date_user_in_sesiune(request, user):
 
     request.session['date_user'] = date_user
     request.session['date_profil'] = date_profil
+# ---
 
 
+# --- Laborator 6, task Task, cer: 3
 def inregistrare_view(request):
     if request.method == 'POST':
         form = InregistrareForm(request.POST)
@@ -508,6 +490,9 @@ def inregistrare_view(request):
                     marime_preferata=marime,
                     bio=bio,
                 )
+            # --- Laborator 7, task 4, cer: 2
+            logger.info(f"Utilizator nou înregistrat: {user.username} ({user.email}).")
+            # ---
             messages.success(request, "Contul a fost creat cu succes! Te poți autentifica acum.")
             return redirect('login')
         else:
@@ -515,8 +500,10 @@ def inregistrare_view(request):
     else:
         form = InregistrareForm()
     return render(request, 'aplicatie_exemplu/inregistrare.html', {'form': form})
+# ---
 
 
+# --- Laborator 6, task Task, cer: 4, 5
 def login_view(request):
     if request.method == 'POST':
         form = LoginPersonalizatForm(request, data=request.POST)
@@ -529,9 +516,13 @@ def login_view(request):
                 request.session.set_expiry(0)
 
             _salveaza_date_user_in_sesiune(request, user)
+            # --- Laborator 7, task 4, cer: 2
+            logger.info(f"Utilizator autentificat: {user.username}.")
+            # ---
             messages.success(request, f"Bine ai revenit, {user.username}!")
             return redirect('profil')
         else:
+            logger.warning("Tentativă eșuată de autentificare.")
             messages.error(request, "Username sau parolă incorectă.")
     else:
         form = LoginPersonalizatForm()
@@ -542,8 +533,10 @@ def logout_view(request):
     logout(request)
     messages.info(request, "Te-ai deconectat cu succes.")
     return redirect('index')
+# ---
 
 
+# --- Laborator 6, task Task, cer: 5
 @login_required(login_url='login')
 def profil_view(request):
     if 'date_user' not in request.session:
@@ -615,3 +608,53 @@ def schimbare_parola_view(request):
     else:
         form = PasswordChangeForm(request.user)
     return render(request, 'aplicatie_exemplu/schimbare_parola.html', {'form': form})
+# ---
+
+
+# --- Laborator 7, task 4, cer: 1, 2
+def test_eroare_admin(request):
+    try:
+        raise ValueError("Eroare critică simulată în aplicație!")
+    except Exception as e:
+        logger.error(f"Eroare prinsă în test_eroare_admin: {e}")
+        mail_admins(
+            subject="Eroare în afișarea paginii",
+            message=f"O eroare a apărut pe server: {e}",
+            html_message=f"<p><strong>Eroare!!!</strong> O eroare a apărut pe server: {e}</p>",
+            fail_silently=False,
+        )
+        return HttpResponse("Eroare înregistrată în log și trimisă administratorilor prin mail_admins().")
+# ---
+
+
+# --- Laborator 8, task 1, cer: 2, 3
+def oferta_speciala(request):
+    if not request.user.has_perm('aplicatie_exemplu.vizualizeaza_oferta'):
+        raspuns = render_to_string(
+            'aplicatie_exemplu/403.html',
+            {
+                'mesaj_eroare': 'Nu ai permisiunea de a vizualiza oferta specială (vizualizeaza_oferta).',
+            },
+            request=request,
+        )
+        return HttpResponseForbidden(raspuns)
+
+    return HttpResponse("<h2>Ofertă specială 50% reducere!</h2><p>Ai permisiunea vizualizeaza_oferta activă!</p>")
+
+
+def init_grupuri(request):
+    grup_admin_prod, _ = Group.objects.get_or_create(name='Administratori_produse')
+    perm_add = Permission.objects.filter(codename='add_produs').first()
+    perm_change = Permission.objects.filter(codename='change_produs').first()
+    perm_delete = Permission.objects.filter(codename='delete_produs').first()
+    for p in [perm_add, perm_change, perm_delete]:
+        if p:
+            grup_admin_prod.permissions.add(p)
+
+    grup_vip, _ = Group.objects.get_or_create(name='Clienti_VIP')
+    perm_oferta = Permission.objects.filter(codename='vizualizeaza_oferta').first()
+    if perm_oferta:
+        grup_vip.permissions.add(perm_oferta)
+
+    return HttpResponse("Grupurile Administratori_produse și Clienti_VIP au fost create și configurate cu permisiunile aferente!")
+# ---

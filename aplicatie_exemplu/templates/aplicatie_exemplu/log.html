@@ -1,0 +1,22 @@
+{% extends "aplicatie_exemplu/baza.html" %}
+
+{% block title %}Log accesări - Magazin de Încălțăminte{% endblock %}
+
+{% block content %}
+    {% comment %} --- Laborator 2, task 1, cer: 6, 7 {% endcomment %}
+    <section id="log-accesari">
+        <h2>Jurnal accesări server (Log)</h2>
+        <p>Număr total de accesări înregistrate: <strong>{{ accesari|length }}</strong></p>
+
+        {% if accesari %}
+            <ul>
+                {% for acc in accesari %}
+                    <li>{{ acc }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Nu există accesări înregistrate momentan.</p>
+        {% endif %}
+    </section>
+    {% comment %} --- {% endcomment %}
+{% endblock %}

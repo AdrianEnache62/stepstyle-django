@@ -1,10 +1,12 @@
 from django.db import models
 from django.urls import reverse
 from django.contrib.postgres.fields import ArrayField
-from django.db import models
 from django.contrib.auth.models import AbstractUser
 
 
+# --- Laborator 3, task 1, cer: 1, 2, 4, 6, 7, 9
+# --- Laborator 3, task 2, cer: 2
+# --- Laborator 4, task QuerySets, cer: 8
 class Categorie(models.Model):
     nume = models.CharField(
         max_length=100,
@@ -32,11 +34,19 @@ class Categorie(models.Model):
         ordering = ['nume']
         verbose_name = "Categorie"
         verbose_name_plural = "Categorii"
+        # --- Laborator 8, task 1, cer: 2
+        permissions = [
+            ("vizualizeaza_oferta", "Poate vizualiza oferta specială pentru clienți fideli"),
+        ]
+        # ---
 
     def __str__(self):
         return self.nume
+# ---
 
 
+# --- Laborator 3, task 1, cer: 1, 2, 3, 4, 9, 10, 12
+# --- Laborator 3, task 2, cer: 2
 class Brand(models.Model):
     nume = models.CharField(
         max_length=100,
@@ -71,8 +81,11 @@ class Brand(models.Model):
 
     def __str__(self):
         return f"{self.nume} ({self.tara_origine})"
+# ---
 
 
+# --- Laborator 3, task 1, cer: 1, 12
+# --- Laborator 3, task 2, cer: 2
 class ImaginePrincipala(models.Model):
     imagine = models.ImageField(upload_to='produse/')
     alt_text = models.CharField(max_length=150, null=True, blank=True)
@@ -83,8 +96,11 @@ class ImaginePrincipala(models.Model):
 
     def __str__(self):
         return self.alt_text if self.alt_text else self.imagine.name
+# ---
 
 
+# --- Laborator 3, task 1, cer: 2, 4, 7, 10
+# --- Laborator 3, task 2, cer: 2
 class Marime(models.Model):
     marime_eu = models.PositiveIntegerField(unique=True)
     lungime_talpa_cm = models.FloatField(
@@ -110,8 +126,11 @@ class Marime(models.Model):
 
     def __str__(self):
         return f"EU {self.marime_eu} ({self.lungime_talpa_cm} cm)"
+# ---
 
 
+# --- Laborator 3, task 1, cer: 2, 4, 6
+# --- Laborator 3, task 2, cer: 2
 class Material(models.Model):
     nume = models.CharField(max_length=100, unique=True)
     rezistent_apa = models.BooleanField(default=False)
@@ -123,8 +142,11 @@ class Material(models.Model):
 
     def __str__(self):
         return self.nume
+# ---
 
 
+# --- Laborator 3, task 1, cer: 4, 6, 7, 9, 10
+# --- Laborator 3, task 2, cer: 2
 class Promotie(models.Model):
     nume = models.CharField(max_length=120)
     procent_reducere = models.PositiveIntegerField(
@@ -151,8 +173,13 @@ class Promotie(models.Model):
 
     def __str__(self):
         return f"{self.nume} (-{self.procent_reducere}%)"
+# ---
 
 
+# --- Laborator 3, task 1, cer: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11
+# --- Laborator 3, task 2, cer: 2
+# --- Laborator 4, task QuerySets, cer: 2, 4
+# --- Laborator 9, task 1, cer: 2
 class Produs(models.Model):
     class GenChoices(models.TextChoices):
         BARBATI = 'barbati', 'Bărbați'
@@ -161,6 +188,7 @@ class Produs(models.Model):
         UNISEX = 'unisex', 'Unisex'
 
     nume = models.CharField(max_length=100)
+    # --- Laborator 4, task QuerySets, cer: 4
     stoc = models.PositiveIntegerField(default=10)
     taguri = ArrayField(
         models.CharField(max_length=50),
@@ -168,6 +196,7 @@ class Produs(models.Model):
         blank=True,
         help_text="Cuvinte cheie separate prin virgulă (ex: sport, piele, vara).",
     )
+    # ---
     cod_produs = models.CharField(
         max_length=50,
         unique=True,
@@ -189,16 +218,26 @@ class Produs(models.Model):
             'max_decimal_places': "Prețul poate avea maxim 2 zecimale.",
         },
     )
-    in_stoc = models.BooleanField(default=True)
     gen = models.CharField(
-        max_length=15,
+        max_length=10,
         choices=GenChoices.choices,
         default=GenChoices.UNISEX,
     )
+    in_stoc = models.BooleanField(default=True)
     data_adaugarii = models.DateTimeField(auto_now_add=True)
 
-    categorie = models.ForeignKey(Categorie, on_delete=models.CASCADE, related_name='produse')
-    brand = models.ForeignKey(Brand, on_delete=models.CASCADE, related_name='produse')
+    categorie = models.ForeignKey(
+        Categorie,
+        on_delete=models.CASCADE,
+        related_name='produse',
+    )
+    brand = models.ForeignKey(
+        Brand,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='produse',
+    )
     imagine_principala = models.OneToOneField(
         ImaginePrincipala,
         on_delete=models.SET_NULL,
@@ -206,169 +245,49 @@ class Produs(models.Model):
         blank=True,
         related_name='produs',
     )
-    marimi = models.ManyToManyField(Marime, related_name='produse')
-    materiale = models.ManyToManyField(Material, related_name='produse')
+    marimi = models.ManyToManyField(Marime, blank=True, related_name='produse')
+    materiale = models.ManyToManyField(Material, blank=True, related_name='produse')
     promotii = models.ManyToManyField(Promotie, blank=True, related_name='produse')
 
     class Meta:
-        ordering = ['-data_adaugarii', 'nume']
+        ordering = ['nume']
         verbose_name = "Produs"
         verbose_name_plural = "Produse"
-        constraints = [
-            models.CheckConstraint(
-                condition=models.Q(pret__gt=0),
-                name='pret_pozitiv',
-                violation_error_message="Prețul produsului trebuie să fie strict pozitiv.",
-            ),
-        ]
-        indexes = [
-            models.Index(fields=['nume'], name='produs_nume_idx'),
-            models.Index(fields=['pret'], name='produs_pret_idx'),
-            models.Index(fields=['gen', 'in_stoc'], name='produs_gen_stoc_idx'),
-        ]
+
+    def get_absolute_url(self):
+        return reverse("detaliu_produs", args=[self.pk])
 
     def __str__(self):
         return f"{self.nume} ({self.cod_produs}) - {self.pret} RON"
-    
-    def get_absolute_url(self):
-        return reverse('detaliu_produs', kwargs={'pk': self.pk})
-
-class Departament(models.Model):
-    nume = models.CharField(max_length=100, unique=True)
-    sef = models.ForeignKey(
-        'Angajat',
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='departamente_conduse',
-    )
-
-    class Meta:
-        verbose_name = "Departament"
-        verbose_name_plural = "Departamente"
-
-    def __str__(self):
-        return self.nume
+# ---
 
 
-class TipMesaj(models.Model):
-    nume = models.CharField(max_length=50, unique=True)
-    min_zile_asteptare = models.PositiveIntegerField(default=2)
-    departamente = models.ManyToManyField(Departament, related_name='tipuri_mesaje')
-
-    class Meta:
-        verbose_name = "Tip mesaj"
-        verbose_name_plural = "Tipuri mesaje"
-
-    def __str__(self):
-        return f"{self.nume} (min {self.min_zile_asteptare} zile)"
-
+# --- Laborator 6, task Task, cer: 2, 5
 class CustomUser(AbstractUser):
-    telefon = models.CharField(max_length=15, blank=True, default='')
-    tara = models.CharField(max_length=60, default='România')
-    judet = models.CharField(max_length=60, blank=True, default='')
-    localitate = models.CharField(max_length=80, blank=True, default='')
-    strada = models.CharField(max_length=120, blank=True, default='')
-
-    class Meta:
-        verbose_name = "Utilizator"
-        verbose_name_plural = "Utilizatori"
+    telefon = models.CharField(max_length=20, blank=True, default='')
+    tara = models.CharField(max_length=100, blank=True, default='România')
+    judet = models.CharField(max_length=100, blank=True, default='')
+    localitate = models.CharField(max_length=100, blank=True, default='')
+    strada = models.CharField(max_length=200, blank=True, default='')
 
     def __str__(self):
         return self.username
 
 
 class Profil(models.Model):
-    utilizator = models.OneToOneField(CustomUser, on_delete=models.CASCADE, related_name='profil')
+    utilizator = models.OneToOneField(
+        CustomUser,
+        on_delete=models.CASCADE,
+        related_name='profil',
+    )
     data_nasterii = models.DateField(null=True, blank=True)
     marime_preferata = models.PositiveIntegerField(null=True, blank=True)
     bio = models.TextField(blank=True, default='')
 
     class Meta:
         verbose_name = "Profil"
-        verbose_name_plural = "Profiluri"
+        verbose_name_plural = "Profile"
 
     def __str__(self):
-        return f"Profil {self.utilizator.username}"
-
-
-class Angajat(models.Model):
-    utilizator = models.OneToOneField(CustomUser, on_delete=models.CASCADE, related_name='angajat')
-    departament = models.ForeignKey(Departament, on_delete=models.SET_NULL, null=True, related_name='angajati')
-    functie = models.CharField(max_length=80)
-    salariu = models.DecimalField(max_digits=8, decimal_places=2)
-    data_angajarii = models.DateField(auto_now_add=True)
-
-    class Meta:
-        verbose_name = "Angajat"
-        verbose_name_plural = "Angajați"
-
-    def __str__(self):
-        return f"{self.utilizator.username} - {self.functie}"
-
-
-class Comanda(models.Model):
-    STATUS_CHOICES = [
-        ('noua', 'Nouă'),
-        ('procesare', 'În procesare'),
-        ('expediata', 'Expediată'),
-        ('livrata', 'Livrată'),
-        ('anulata', 'Anulată'),
-    ]
-    utilizator = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='comenzi')
-    produse = models.ManyToManyField(Produs, through='ProdusComanda', related_name='comenzi')
-    data_inregistrare = models.DateTimeField(auto_now_add=True)
-    prin_curier = models.BooleanField(default=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='noua')
-    adresa_livrare = models.CharField(max_length=200)
-
-    class Meta:
-        verbose_name = "Comandă"
-        verbose_name_plural = "Comenzi"
-
-    def __str__(self):
-        return f"Comanda #{self.pk} ({self.utilizator.username})"
-
-
-class ProdusComanda(models.Model):
-    comanda = models.ForeignKey(Comanda, on_delete=models.CASCADE)
-    produs = models.ForeignKey(Produs, on_delete=models.CASCADE)
-    cantitate = models.PositiveIntegerField(default=1)
-
-    class Meta:
-        unique_together = ('comanda', 'produs')
-
-
-class Review(models.Model):
-    utilizator = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='reviewuri')
-    produs = models.ForeignKey(Produs, on_delete=models.CASCADE, related_name='reviewuri')
-    rating = models.PositiveSmallIntegerField()
-    comentariu = models.TextField()
-    data_adaugare = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"Review {self.rating}/5 - {self.produs.nume}"
-
-
-class Voucher(models.Model):
-    utilizator = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='vouchere')
-    cod = models.CharField(max_length=30, unique=True)
-    procent_reducere = models.PositiveSmallIntegerField()
-    data_expirare = models.DateField()
-    folosit = models.BooleanField(default=False)
-
-    def __str__(self):
-        return f"{self.cod} (-{self.procent_reducere}%)"
-
-
-class ProdusFavorit(models.Model):
-    utilizator = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='favorite')
-    produs = models.ForeignKey(Produs, on_delete=models.CASCADE, related_name='favorit_de')
-    data_adaugare = models.DateTimeField(auto_now_add=True)
-    notita = models.CharField(max_length=150, blank=True, default='')
-
-    class Meta:
-        unique_together = ('utilizator', 'produs')
-
-    def __str__(self):
-        return f"{self.utilizator.username} ❤ {self.produs.nume}"
+        return f"Profil: {self.utilizator.username}"
+# ---

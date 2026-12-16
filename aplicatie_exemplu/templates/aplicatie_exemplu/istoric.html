@@ -1,0 +1,17 @@
+{% extends "aplicatie_exemplu/baza.html" %}
+{% load static %}
+
+{% block title %}Istoric - {{ nume_magazin|default:"Magazin de Încălțăminte" }}{% endblock %}
+
+{% block content %}
+    {% comment %} --- Laborator 2, task 1, cer: 2, 7 {% endcomment %}
+    <section id="istoric-magazin">
+        <h2>Istoricul magazinului StepStyle</h2>
+        <p><strong>2018</strong> — Am deschis primul magazin fizic de încălțăminte în București, pornind cu 50 de modele casual și sport.</p>
+        <p><strong>2020</strong> — Am lansat magazinul online cu livrare națională și colecții dedicate pentru copii.</p>
+        <p><strong>2023</strong> — Am extins colaborările cu producători europeni de încălțăminte din piele naturală.</p>
+        <p><strong>2026</strong> — Peste 25.000 de clienți mulțumiți și sute de modele actualizate în fiecare sezon.</p>
+        <img src="{% static 'imagini/magazin.jpg' %}" alt="Istoric magazin" style="max-width: 100%; border-radius: 8px; margin-top: 10px;">
+    </section>
+    {% comment %} --- {% endcomment %}
+{% endblock %}

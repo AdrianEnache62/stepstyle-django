@@ -1,9 +1,11 @@
 {% extends "aplicatie_exemplu/baza.html" %}
 
 {% block content %}
+{% comment %} --- Laborator 4, task QuerySets, cer: 2 {% endcomment %}
 <div style="max-width: 600px; margin: 40px auto; text-align: center; padding: 24px; border: 1px solid #dc2626; border-radius: 10px;">
     <h1 style="color: #dc2626;">Produs inexistent (404)</h1>
     <p>Produsul cu ID-ul <strong>{{ id_cautat }}</strong> nu a fost găsit în baza de date.</p>
     <a href="{% url 'produse' %}">Înapoi la lista de produse</a>
 </div>
-{% endblock %}py manage.py runserver
+{% comment %} --- {% endcomment %}
+{% endblock %}
