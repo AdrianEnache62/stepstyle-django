@@ -305,7 +305,7 @@ class Accesare:
         return self.url
 
     def pagina(self):
-        return self.cale
+        return self.cale.replace("/aplicatie_exemplu", "", 1)
     # ---
 
     # --- Laborator 1, cer: 7, 10
@@ -341,7 +341,7 @@ class Accesare:
 def _inregistreaza_accesare(request):
     accesare = Accesare(
         ip_client=request.ip_client,
-        url=request.get_full_path(),
+        url=request.build_absolute_uri(),
         cale=request.path,
         parametri=request.GET.dict()
     )
@@ -480,7 +480,7 @@ def log(request):
     # ---
 
     # --- Laborator 2, task 1, cer: 5
-    contor = Counter(acc.cale for acc in toate)
+    contor = Counter(acc.pagina() for acc in toate)
     cea_mai_accesata = contor.most_common(1)[0]
     cea_mai_putin = min(contor.items(), key=lambda pereche: pereche[1])
     # ---
