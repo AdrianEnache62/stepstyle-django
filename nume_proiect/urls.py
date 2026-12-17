@@ -8,9 +8,6 @@ from django.contrib.sitemaps.views import sitemap
 from aplicatie_exemplu.models import Produs
 from aplicatie_exemplu.sitemaps import CategorieSitemap, VederiStaticeSitemap
 
-# GenericSitemap pentru modelul Produs: nu mai scriem o clasa separata,
-# ii dam doar un dictionar cu queryset-ul si campul de tip data (pentru <lastmod>).
-# Adresa fiecarui produs este luata din metoda get_absolute_url() a modelului.
 info_produse = {
     "queryset": Produs.objects.all(),
     "date_field": "data_adaugarii",
@@ -22,15 +19,15 @@ sitemap_produse = GenericSitemap(
 )
 
 sitemaps = {
-    "produse": sitemap_produse,          # GenericSitemap
-    "categorii": CategorieSitemap,       # clasa care extinde Sitemap (model)
-    "statice": VederiStaticeSitemap,     # clasa care extinde Sitemap (pagini statice)
+    "produse": sitemap_produse,
+    "categorii": CategorieSitemap,
+    "statice": VederiStaticeSitemap,
 }
 # ---
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    # --- Laborator 1, cer: 1 (toate paginile aplicatiei incep cu /aplicatie_exemplu/)
+    # --- Laborator 1, cer: 1
     path("aplicatie_exemplu/", include("aplicatie_exemplu.urls")),
     # ---
     # --- Laborator 9, task 1
@@ -38,7 +35,7 @@ urlpatterns = [
     # ---
 ]
 
-# --- Laborator 3, task 1, cer: 12 (in dezvoltare, Django serveste imaginile incarcate din folderul media)
+# --- Laborator 3, task 1, cer: 12
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 # ---

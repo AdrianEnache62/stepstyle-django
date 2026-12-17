@@ -24,12 +24,12 @@ from .forms import (
 )
 
 
-# --- Laborator 7, task 4 (logger-ul aplicatiei, configurat in settings.py -> LOGGING)
+# --- Laborator 7, task 4
 logger = logging.getLogger('aplicatie_exemplu')
 # ---
 
 
-# --- Laborator 1, cer: 3, 7 (denumirile in romana pentru zile si luni)
+# --- Laborator 1, cer: 3, 7
 ZILE_RO = ["Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă", "Duminică"]
 LUNI_RO = ["", "Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"]
 # ---
@@ -54,7 +54,7 @@ def _randare_lista_produse(request, queryset, categorie_curenta=None):
                 request,
                 "Eroare de securitate: valoarea categoriei a fost modificată ilegal! Filtrarea a fost păstrată pe categoria curentă.",
             )
-            # --- Laborator 7, task 4 (nivel WARNING - locul 1)
+            # --- Laborator 7, task 4
             logger.warning(f"Tentativă de modificare categorie în URL de la IP {request.ip_client}.")
             # ---
             # --- Laborator 7, task 3
@@ -195,14 +195,14 @@ def _randare_lista_produse(request, queryset, categorie_curenta=None):
 def lista_produse(request):
     _inregistreaza_accesare(request)
     produse = Produs.objects.select_related('categorie', 'brand', 'imagine_principala').all()
-    # --- Laborator 7, task 4 (nivel CRITICAL - locul 1: baza de date inaccesibila)
+    # --- Laborator 7, task 4
     try:
         nr_produse = produse.count()
     except DatabaseError as e:
         logger.critical(f"Baza de date este inaccesibilă la listarea produselor: {e}")
         return HttpResponse("Magazinul este temporar indisponibil. Reveniți mai târziu.", status=503)
     # ---
-    # --- Laborator 7, task 4 (nivel DEBUG - locul 1)
+    # --- Laborator 7, task 4
     logger.debug(f"Listare produse accesată ({nr_produse} produse).")
     # ---
     messages.debug(request, f"[DEBUG] Catalog încărcat: {nr_produse} produse în baza de date.")
@@ -218,7 +218,7 @@ def produse_categorie(request, nume_categorie):
     try:
         categorie = Categorie.objects.get(nume=nume_categorie)
     except Categorie.DoesNotExist:
-        # --- Laborator 7, task 4 (nivel ERROR - locul 1)
+        # --- Laborator 7, task 4
         logger.error(f"Categoria inexistentă accesată: {nume_categorie}")
         # ---
         messages.error(request, f"Categoria «{nume_categorie}» nu există.")
@@ -242,7 +242,7 @@ def detaliu_produs(request, pk):
             .get(pk=pk)
         )
     except Produs.DoesNotExist:
-        # --- Laborator 7, task 4 (nivel ERROR - locul 2)
+        # --- Laborator 7, task 4
         logger.error(f"Produs inexistent accesat: pk={pk}")
         # ---
         messages.error(request, f"Eroare: produsul cu ID-ul {pk} nu există în magazin.")
@@ -260,7 +260,7 @@ def detaliu_produs(request, pk):
     )
     k = min(settings.K_PRODUSE_SIMILARE, len(similare_qs))
     produse_similare = random.sample(similare_qs, k) if k > 0 else []
-    # --- Laborator 7, task 4 (nivel DEBUG - locul 2)
+    # --- Laborator 7, task 4
     logger.debug(f"Produs {produs.pk}: {k} produse similare alese aleator din {len(similare_qs)}.")
     # ---
 
@@ -274,18 +274,18 @@ def detaliu_produs(request, pk):
 
 # --- Laborator 1, cer: 4, 5, 6, 7, 9, 10
 class Accesare:
-    # --- Laborator 1, cer: 4 (variabile de clasa: contorul pentru id si lista tuturor accesarilor)
+    # --- Laborator 1, cer: 4
     contor_id = 0
     lista_accesari = []
 
     def __init__(self, ip_client, url, cale, parametri={}):
-        Accesare.contor_id += 1          # id-ul se autoincrementeaza la fiecare instanta noua
+        Accesare.contor_id += 1
         self.id = Accesare.contor_id
         self.ip_client = ip_client
-        self.url = url                   # url-ul complet, cu tot cu query string
-        self.cale = cale                 # doar calea paginii, fara parametri
+        self.url = url
+        self.cale = cale
         self.parametri = dict(parametri)
-        self.data = datetime.now()       # momentul crearii obiectului
+        self.data = datetime.now()
         Accesare.lista_accesari.append(self)
     # ---
 
@@ -310,13 +310,11 @@ class Accesare:
 
     # --- Laborator 1, cer: 7, 10
     def calculeaza_data(self, format="%A, %d %B %Y", tip=""):
-        # cer 10: parametrul tip ("zi" / "timp" / "") decide ce se afiseaza
         if tip == "timp":
             format = "%H:%M:%S"
         elif tip != "zi":
             format = format + ", %H:%M:%S"
 
-        # cer 7: inlocuim codurile de zi/luna cu denumirile in limba romana
         format = format.replace("%A", ZILE_RO[self.data.weekday()])
         format = format.replace("%B", LUNI_RO[self.data.month])
         format = format.replace("%d", str(self.data.day))
@@ -339,10 +337,10 @@ class Accesare:
 # ---
 
 
-# --- Laborator 1, cer: 4, 8, 9 (o accesare noua la fiecare cerere + afisare in consola)
+# --- Laborator 1, cer: 4, 8, 9
 def _inregistreaza_accesare(request):
     accesare = Accesare(
-        ip_client=request.ip_client,          # setat de IpMiddleware (cer: 8)
+        ip_client=request.ip_client,
         url=request.get_full_path(),
         cale=request.path,
         parametri=request.GET.dict()
@@ -383,7 +381,7 @@ def istoric(request):
 # ---
 
 
-# --- Laborator 2, task 2, cer: 1 (cele doua pagini alese de noi + cos_virtual)
+# --- Laborator 2, task 2, cer: 1
 def ghid_marimi(request):
     _inregistreaza_accesare(request)
     return render(request, "aplicatie_exemplu/ghid_marimi.html")
@@ -403,14 +401,14 @@ def cos_virtual(request):
 # ---
 
 
-# --- Laborator 2, task 2, cer: 8, 9 (paginile din meniu inca neimplementate, ex: contact)
+# --- Laborator 2, task 2, cer: 8, 9
 def in_lucru(request):
     _inregistreaza_accesare(request)
     return render(request, "aplicatie_exemplu/in_lucru.html")
 # ---
 
 
-# --- Laborator 2, task 1, cer: 4 (proprietatile care pot fi coloane in tabel)
+# --- Laborator 2, task 1, cer: 4
 PROPRIETATI_ACCESARE = ["id", "ip_client", "url", "cale", "parametri", "data"]
 # ---
 
@@ -422,8 +420,8 @@ def log(request):
     de_afisat = list(toate)
     erori = []
 
-    # --- Laborator 2, task 1, cer: 2 (parametrii iduri si dubluri)
-    iduri_brute = request.GET.getlist("iduri")      # getlist: parametrul poate aparea de mai multe ori
+    # --- Laborator 2, task 1, cer: 2
+    iduri_brute = request.GET.getlist("iduri")
     if iduri_brute:
         iduri = []
         for grup in iduri_brute:
@@ -433,12 +431,12 @@ def log(request):
                 elif bucata.strip() != "":
                     erori.append(f"Id invalid: '{bucata}'")
         if request.GET.get("dubluri", "false").lower() != "true":
-            iduri = list(dict.fromkeys(iduri))      # elimina dublurile, pastrand ordinea
+            iduri = list(dict.fromkeys(iduri))
         dupa_id = {acc.id: acc for acc in toate}
         de_afisat = [dupa_id[i] for i in iduri if i in dupa_id]
     # ---
 
-    # --- Laborator 2, task 1, cer: 1 (parametrul ultimele)
+    # --- Laborator 2, task 1, cer: 1
     ultimele = request.GET.get("ultimele")
     if ultimele is not None:
         if ultimele.isdigit():
@@ -450,13 +448,13 @@ def log(request):
             erori.append("Parametrul 'ultimele' trebuie sa fie un numar intreg.")
     # ---
 
-    # --- Laborator 2, task 1, cer: 2, 3 (parametrul accesari: nr / detalii)
+    # --- Laborator 2, task 1, cer: 2, 3
     optiuni_accesari = request.GET.getlist("accesari")
     arata_nr = "nr" in optiuni_accesari
     arata_detalii = "detalii" in optiuni_accesari
     # ---
 
-    # --- Laborator 2, task 1, cer: 4 (parametrul tabel: tot / lista de proprietati)
+    # --- Laborator 2, task 1, cer: 4
     coloane = None
     tabel = request.GET.get("tabel")
     if tabel is not None:
@@ -474,15 +472,15 @@ def log(request):
         for acc in de_afisat:
             rand = []
             for c in coloane:
-                valoare = getattr(acc, c)           # citeste proprietatea dupa nume
+                valoare = getattr(acc, c)
                 if c == "data":
                     valoare = valoare.strftime("%d.%m.%Y %H:%M:%S")
                 rand.append(valoare)
             randuri.append(rand)
     # ---
 
-    # --- Laborator 2, task 1, cer: 5 (pagina cea mai mult / cea mai putin accesata)
-    contor = Counter(acc.cale for acc in toate)     # {cale: numar_accesari}
+    # --- Laborator 2, task 1, cer: 5
+    contor = Counter(acc.cale for acc in toate)
     cea_mai_accesata = contor.most_common(1)[0]
     cea_mai_putin = min(contor.items(), key=lambda pereche: pereche[1])
     # ---
@@ -495,14 +493,14 @@ def log(request):
         "arata_detalii": arata_detalii,
         "coloane": coloane,
         "randuri": randuri,
-        "parametri_primiti": list(request.GET.keys()),      # cer: 3 (sectiunea Parametri)
+        "parametri_primiti": list(request.GET.keys()),
         "cea_mai_accesata": cea_mai_accesata,
         "cea_mai_putin": cea_mai_putin,
     })
 # ---
 
 
-# --- Laborator 2, task 1, cer: 5 (ruta re_path /accesare[id])
+# --- Laborator 2, task 1, cer: 5
 def detaliu_accesare(request, id):
     for acc in Accesare.lista_accesari:
         if acc.id == int(id):
@@ -513,7 +511,6 @@ def detaliu_accesare(request, id):
 
 # --- Laborator 8, task 1, cer: 3, 4, 5
 def raspuns_403(request, titlu="", mesaj_personalizat=""):
-    # cer 5: numaram in sesiune de cate ori a ajuns userul pe o pagina 403
     nr_403 = request.session.get("nr_403", 0) + 1
     request.session["nr_403"] = nr_403
     logger.warning(f"Acces interzis (403) la {request.path} de la IP {request.ip_client}.")
@@ -525,7 +522,6 @@ def raspuns_403(request, titlu="", mesaj_personalizat=""):
     }))
 
 
-# ruta de test /interzis: duce direct la pagina 403
 def interzis(request):
     return raspuns_403(
         request,
@@ -536,7 +532,7 @@ def interzis(request):
 
 # --- Laborator 5, task 4, cer: 1, 3, 10
 def adauga_produs(request):
-    # --- Laborator 8, task 2, cer: 3 (foloseste template-ul 403 din Laborator 8, task 1)
+    # --- Laborator 8, task 2, cer: 3
     if not request.user.has_perm('aplicatie_exemplu.add_produs'):
         return raspuns_403(
             request,
@@ -548,24 +544,24 @@ def adauga_produs(request):
     if request.method == 'POST':
         form = ProdusModelForm(request.POST)
         if form.is_valid():
-            # --- Laborator 5, task 4, cer: 10 (salvare cu commit=False)
+            # --- Laborator 5, task 4, cer: 10
             produs = form.save(commit=False)
-            # --- Laborator 5, task 4, cer: 3 (coloanele pret si in_stoc se calculeaza din campurile aditionale)
+            # --- Laborator 5, task 4, cer: 3
             pret_ach = form.cleaned_data['pret_achizitie']
             adaos = form.cleaned_data['adaos_procent']
             produs.pret = (pret_ach * (Decimal('1') + Decimal(adaos) / Decimal('100'))).quantize(Decimal('0.01'))
             produs.in_stoc = produs.stoc > 0
             # ---
-            # --- Laborator 7, task 4 (nivel CRITICAL - locul 2: produsul nu se poate salva in baza de date)
+            # --- Laborator 7, task 4
             try:
                 produs.save()
-                form.save_m2m()      # dupa commit=False, relatiile many-to-many se salveaza separat
+                form.save_m2m()
             except DatabaseError as e:
                 logger.critical(f"Produsul {produs.cod_produs} nu a putut fi salvat în baza de date: {e}")
                 messages.error(request, "Eroare gravă la salvarea produsului. Eroarea a fost înregistrată în log.")
                 return render(request, 'aplicatie_exemplu/adauga_produs.html', {'form': form})
             # ---
-            # --- Laborator 7, task 4 (nivel INFO - locul 1)
+            # --- Laborator 7, task 4
             logger.info(f"Produs nou adăugat: {produs.nume} (preț={produs.pret} RON).")
             # ---
             messages.success(
@@ -584,7 +580,6 @@ def adauga_produs(request):
 
 # --- Laborator 6, task 2, cer: 5
 def _salveaza_date_user_in_sesiune(request, user):
-    """Salvează datele utilizatorului (și ale profilului, dacă există) în sesiune."""
     date_user = {
         'username': user.username,
         'first_name': user.first_name,
@@ -628,7 +623,7 @@ def inregistrare_view(request):
                     marime_preferata=marime,
                     bio=bio,
                 )
-            # --- Laborator 7, task 4 (nivel INFO - locul 2)
+            # --- Laborator 7, task 4
             logger.info(f"Utilizator nou înregistrat: {user.username} ({user.email}).")
             # ---
             messages.success(request, "Contul a fost creat cu succes! Te poți autentifica acum.")
@@ -649,18 +644,18 @@ def login_view(request):
             user = form.get_user()
             login(request, user)
             if form.cleaned_data.get('tine_ma_minte'):
-                request.session.set_expiry(24 * 60 * 60)   # sesiunea expira dupa o zi (in secunde)
+                request.session.set_expiry(24 * 60 * 60)
             else:
-                request.session.set_expiry(0)              # sesiunea expira la inchiderea browserului
+                request.session.set_expiry(0)
 
             _salveaza_date_user_in_sesiune(request, user)
-            # --- Laborator 7, task 4 (nivel INFO - locul 3)
+            # --- Laborator 7, task 4
             logger.info(f"Utilizator autentificat: {user.username}.")
             # ---
             messages.success(request, f"Bine ai revenit, {user.username}!")
             return redirect('profil')
         else:
-            # --- Laborator 7, task 4 (nivel WARNING - locul 2)
+            # --- Laborator 7, task 4
             logger.warning(f"Tentativă eșuată de autentificare de la IP {request.ip_client}.")
             # ---
             messages.error(request, "Username sau parolă incorectă.")
@@ -751,12 +746,12 @@ def schimbare_parola_view(request):
 # ---
 
 
-# --- Laborator 7, task 3, cer: 3 (nu face parte din taskurile prezentate)
+# --- Laborator 7, task 3, cer: 3
 def test_eroare_admin(request):
     try:
         raise ValueError("Eroare critică simulată în aplicație!")
     except Exception as e:
-        # Laborator 7, task 4 (nivel ERROR - locul 3)
+        # Laborator 7, task 4
         logger.error(f"Eroare prinsă în test_eroare_admin: {e}")
         mail_admins(
             subject="Eroare în afișarea paginii",
@@ -768,7 +763,7 @@ def test_eroare_admin(request):
 # ---
 
 
-# --- Laborator 8, task 3, cer: 5 (nu face parte din taskurile prezentate; foloseste template-ul 403)
+# --- Laborator 8, task 3, cer: 5
 def oferta_speciala(request):
     if not request.user.has_perm('aplicatie_exemplu.vizualizeaza_oferta'):
         return raspuns_403(
@@ -781,7 +776,7 @@ def oferta_speciala(request):
 # ---
 
 
-# --- Laborator 8, task 2, cer: 2 (nu face parte din taskurile prezentate)
+# --- Laborator 8, task 2, cer: 2
 def init_grupuri(request):
     grup_admin_prod, _ = Group.objects.get_or_create(name='Administratori_produse')
     perm_add = Permission.objects.filter(codename='add_produs').first()

@@ -11,7 +11,6 @@ urlpatterns = [
     path("log/", views.log, name="log"),
     path("despre/", views.despre, name="despre"),
     path("istoric/", views.istoric, name="istoric"),
-    # ruta cu expresie regulata: /accesare1, /accesare25 ... (\d+ = una sau mai multe cifre)
     re_path(r"^accesare(?P<id>\d+)/?$", views.detaliu_accesare, name="accesare"),
     # ---
 
@@ -19,7 +18,6 @@ urlpatterns = [
     path("ghid-marimi/", views.ghid_marimi, name="ghid_marimi"),
     path("livrare-retur/", views.livrare_retur, name="livrare_retur"),
     path("cos-virtual/", views.cos_virtual, name="cos_virtual"),
-    # pagina de contact nu este inca implementata -> randeaza in_lucru.html
     path("contact/", views.in_lucru, name="contact"),
     # ---
 
@@ -42,11 +40,11 @@ urlpatterns = [
     path("profil/schimbare-parola/", views.schimbare_parola_view, name="schimbare_parola"),
     # ---
 
-    # --- Laborator 8, task 1 (ruta de test pentru pagina 403)
+    # --- Laborator 8, task 1
     path("interzis/", views.interzis, name="interzis"),
     # ---
 
-    # --- Rute din taskuri care NU fac parte din prezentare (Laborator 7 task 3, Laborator 8 task 2 si 3)
+    # --- Laborator 7, task 3 / Laborator 8, task 2, 3
     path("test-eroare/", views.test_eroare_admin, name="test_eroare_admin"),
     path("oferta/", views.oferta_speciala, name="oferta_speciala"),
     path("init-grupuri/", views.init_grupuri, name="init_grupuri"),

@@ -29,7 +29,7 @@ class Categorie(models.Model):
         blank=True,
         help_text="Cod hex pentru eticheta categoriei (ex: #1a2b3c).",
     )
-    # --- Laborator 2, task 3, cer: 2 (al cincilea atribut al categoriei, ales de noi)
+    # --- Laborator 2, task 3, cer: 2
     sezon = models.CharField(
         max_length=20,
         default='Tot anul',
@@ -41,7 +41,7 @@ class Categorie(models.Model):
         ordering = ['nume']
         verbose_name = "Categorie"
         verbose_name_plural = "Categorii"
-        # --- Laborator 8, task 3, cer: 1 (nu face parte din taskurile prezentate)
+        # --- Laborator 8, task 3, cer: 1
         permissions = [
             ("vizualizeaza_oferta", "Poate vizualiza oferta specială pentru clienți fideli"),
         ]
@@ -186,7 +186,7 @@ class Promotie(models.Model):
 # --- Laborator 3, task 1, cer: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11
 # --- Laborator 3, task 2, cer: 2
 # --- Laborator 4, task QuerySets, cer: 2, 4
-# --- Laborator 9, task 1 (get_absolute_url si data_adaugarii sunt folosite de GenericSitemap)
+# --- Laborator 9, task 1
 class Produs(models.Model):
     class GenChoices(models.TextChoices):
         BARBATI = 'barbati', 'Bărbați'
@@ -277,7 +277,7 @@ class Produs(models.Model):
         ]
         # ---
 
-    # --- Laborator 4, task QuerySets, cer: 2 / Laborator 9, task 1 (adresa paginii proprii a produsului)
+    # --- Laborator 4, task QuerySets, cer: 2 / Laborator 9, task 1
     def get_absolute_url(self):
         return reverse("detaliu_produs", args=[self.pk])
     # ---
@@ -287,7 +287,7 @@ class Produs(models.Model):
 # ---
 
 
-# --- Laborator 5, task 3, cer: 1 (departamente, folosite si in Laborator 6 pentru Angajat)
+# --- Laborator 5, task 3, cer: 1
 class Departament(models.Model):
     nume = models.CharField(max_length=100, unique=True)
     sef = models.ForeignKey(
@@ -320,7 +320,7 @@ class TipMesaj(models.Model):
 # ---
 
 
-# --- Laborator 6, task 2, cer: 2 (utilizator personalizat: User-ul implicit + 5 campuri suplimentare)
+# --- Laborator 6, task 2, cer: 2
 class CustomUser(AbstractUser):
     telefon = models.CharField(max_length=20, blank=True, default='')
     tara = models.CharField(max_length=100, blank=True, default='România')
@@ -336,7 +336,7 @@ class CustomUser(AbstractUser):
         return self.username
 
 
-# --- Laborator 6, task 2, cer: 2, 3 (campurile optionale ale utilizatorului; relatie one-to-one cu CustomUser)
+# --- Laborator 6, task 2, cer: 2, 3
 class Profil(models.Model):
     utilizator = models.OneToOneField(
         CustomUser,
@@ -356,7 +356,7 @@ class Profil(models.Model):
 # ---
 
 
-# --- Laborator 6, task 2, cer: 2 (Angajat, Comanda, ProdusComanda, Review, Voucher, ProdusFavorit)
+# --- Laborator 6, task 2, cer: 2
 class Angajat(models.Model):
     utilizator = models.OneToOneField(CustomUser, on_delete=models.CASCADE, related_name='angajat')
     departament = models.ForeignKey(Departament, on_delete=models.SET_NULL, null=True, related_name='angajati')
@@ -398,7 +398,7 @@ class Comanda(models.Model):
 class ProdusComanda(models.Model):
     comanda = models.ForeignKey(Comanda, on_delete=models.CASCADE)
     produs = models.ForeignKey(Produs, on_delete=models.CASCADE)
-    cantitate = models.PositiveIntegerField(default=1)      # numarul de bucati din produs in comanda
+    cantitate = models.PositiveIntegerField(default=1)
 
     class Meta:
         unique_together = ('comanda', 'produs')

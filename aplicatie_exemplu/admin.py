@@ -20,8 +20,6 @@ from .models import (
 )
 
 # --- Laborator 4, task admin, cer: 8
-# site_header = textul din antet, site_title = titlul tabului, index_title = titlul paginii principale,
-# site_url = adresa butonului "View site" (pagina principala a aplicatiei, nu a proiectului)
 admin.site.site_header = "Panou de Administrare – StepStyle Încălțăminte"
 admin.site.site_title = "Admin StepStyle"
 admin.site.index_title = "Administrare Magazin de Încălțăminte"
@@ -82,7 +80,7 @@ class PromotieAdmin(admin.ModelAdmin):
 
 
 class ProdusAdmin(admin.ModelAdmin):
-    # --- Laborator 4, task admin, cer: 1 (ordinea coloanelor + tara_brand = caracteristica a brandului legat prin ForeignKey)
+    # --- Laborator 4, task admin, cer: 1
     list_display = (
         'cod_produs',
         'nume',
@@ -95,21 +93,21 @@ class ProdusAdmin(admin.ModelAdmin):
     )
     list_select_related = ('categorie', 'brand')
     # ---
-    # --- Laborator 4, task admin, cer: 5 (filtre laterale)
+    # --- Laborator 4, task admin, cer: 5
     list_filter = ('categorie', 'brand', 'gen', 'in_stoc')
     # ---
     # --- Laborator 4, task admin, cer: 3
     search_fields = ('nume', 'cod_produs')
     search_help_text = "Caută produse după nume sau codul unic al produsului (ex: NK-AM90-001)."
     # ---
-    # --- Laborator 4, task admin, cer: 4 (ordonare descrescatoare dupa pret)
+    # --- Laborator 4, task admin, cer: 4
     ordering = ('-pret', 'nume')
     # ---
-    # --- Laborator 4, task admin, cer: 6 (5 randuri pe pagina)
+    # --- Laborator 4, task admin, cer: 6
     list_per_page = 5
     # ---
 
-    # --- Laborator 4, task admin, cer: 7 (formular in 2 sectiuni; a doua e colapsabila si are doar campuri optionale)
+    # --- Laborator 4, task admin, cer: 7
     fieldsets = (
         ('Informații obligatorii produs', {
             'fields': (
@@ -126,10 +124,9 @@ class ProdusAdmin(admin.ModelAdmin):
     )
     # ---
 
-    # --- Laborator 4, task admin, cer: 1, 2 (coloane calculate; format_html = coloana formatata custom)
+    # --- Laborator 4, task admin, cer: 1, 2
     @admin.display(description="Țară brand", ordering='brand__tara_origine')
     def tara_brand(self, obj):
-        # brandul este optional (poate fi NULL)
         return obj.brand.tara_origine if obj.brand else "-"
 
     @admin.display(description="Preț", ordering='pret')
@@ -166,7 +163,7 @@ class ProdusAdmin(admin.ModelAdmin):
     # ---
 
 
-# --- Laborator 3, task 2 (inregistrarea modelelor in aplicatia admin)
+# --- Laborator 3, task 2
 admin.site.register(Categorie, CategorieAdmin)
 admin.site.register(Brand, BrandAdmin)
 admin.site.register(ImaginePrincipala, ImaginePrincipalaAdmin)

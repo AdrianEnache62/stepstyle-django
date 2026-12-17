@@ -1,21 +1,15 @@
 @ECHO OFF
 REM --- Laborator 6, task 2, cer: 1
-REM Script batch care face backup-ul bazei de date: genereaza comenzi INSERT
-REM pentru toate tabelele proprii (cele provenite din modelele din models.py).
 
 SET PATH=%PATH%;C:\Program Files\PostgreSQL\18\bin
 SET BACKUP_FILE=backup_inserts.sql
 
-REM stergem backup-ul vechi, pentru ca mai jos adaugam la fisier cu >>
 IF EXIST %BACKUP_FILE% DEL %BACKUP_FILE%
 
-REM parola userului bazei de date, ca sa nu mai fie ceruta la fiecare tabel
 SET PGPASSWORD=parola_stepstyle
 
 ECHO Realizam procesarea tabelelor
 
-REM Ordinea conteaza la restaurare: intai tabelele de care depind celelalte (chei straine).
-REM Numele unui tabel = numele aplicatiei + "_" + numele modelului.
 (FOR %%t IN (
     "aplicatie_exemplu_categorie"
     "aplicatie_exemplu_brand"
