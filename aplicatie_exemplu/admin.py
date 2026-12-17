@@ -173,12 +173,56 @@ admin.site.register(Promotie, PromotieAdmin)
 admin.site.register(Produs, ProdusAdmin)
 # ---
 
+# --- Laborator 4, task admin, cer: 3
+class DepartamentAdmin(admin.ModelAdmin):
+    list_display = ('nume', 'sef')
+    search_fields = ('nume', 'sef__utilizator__username')
+    search_help_text = "Caută departamente după nume sau după username-ul șefului."
+
+
+class TipMesajAdmin(admin.ModelAdmin):
+    list_display = ('nume', 'min_zile_asteptare')
+    search_fields = ('nume', 'departamente__nume')
+    search_help_text = "Caută tipuri de mesaje după nume sau după un departament asociat."
+
+
+class AngajatAdmin(admin.ModelAdmin):
+    list_display = ('utilizator', 'functie', 'departament')
+    search_fields = ('utilizator__username', 'functie')
+    search_help_text = "Caută angajați după username sau funcție."
+
+
+class ComandaAdmin(admin.ModelAdmin):
+    list_display = ('__str__', 'status', 'data_inregistrare')
+    search_fields = ('utilizator__username', 'adresa_livrare')
+    search_help_text = "Caută comenzi după username-ul clientului sau adresa de livrare."
+
+
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ('produs', 'utilizator', 'rating')
+    search_fields = ('produs__nume', 'comentariu')
+    search_help_text = "Caută review-uri după numele produsului sau textul comentariului."
+
+
+class VoucherAdmin(admin.ModelAdmin):
+    list_display = ('cod', 'utilizator', 'procent_reducere', 'folosit')
+    search_fields = ('cod', 'utilizator__username')
+    search_help_text = "Caută vouchere după cod sau username-ul utilizatorului."
+
+
+class ProdusFavoritAdmin(admin.ModelAdmin):
+    list_display = ('utilizator', 'produs', 'data_adaugare')
+    search_fields = ('produs__nume', 'notita')
+    search_help_text = "Caută produse favorite după numele produsului sau notiță."
+# ---
+
+
 # --- Laborator 6, task 2, cer: 2
-admin.site.register(Departament)
-admin.site.register(TipMesaj)
-admin.site.register(Angajat)
-admin.site.register(Comanda)
-admin.site.register(Review)
-admin.site.register(Voucher)
-admin.site.register(ProdusFavorit)
+admin.site.register(Departament, DepartamentAdmin)
+admin.site.register(TipMesaj, TipMesajAdmin)
+admin.site.register(Angajat, AngajatAdmin)
+admin.site.register(Comanda, ComandaAdmin)
+admin.site.register(Review, ReviewAdmin)
+admin.site.register(Voucher, VoucherAdmin)
+admin.site.register(ProdusFavorit, ProdusFavoritAdmin)
 # ---
