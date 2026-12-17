@@ -1,10 +1,45 @@
 python manage.py runserver
-http://127.0.0.1:8000/aplicatie_exemplu/
-http://127.0.0.1:8000/aplicatie_exemplu/info
-http://127.0.0.1:8000/aplicatie_exemplu/info?data=zi
-http://127.0.0.1:8000/aplicatie_exemplu/info?data=timp
-http://127.0.0.1:8000/aplicatie_exemplu/adauga-produs
-http://127.0.0.1:8000/aplicatie_exemplu/mesaje
-http://127.0.0.1:8000/aplicatie_exemplu/inregistrare
-http://127.0.0.1:8000/aplicatie_exemplu/login
 
+--- Laborator 1
+http://127.0.0.1:8000/aplicatie_exemplu/
+http://127.0.0.1:8000/aplicatie_exemplu/info/
+http://127.0.0.1:8000/aplicatie_exemplu/info/?data=zi
+http://127.0.0.1:8000/aplicatie_exemplu/info/?data=timp
+
+--- Laborator 2
+http://127.0.0.1:8000/aplicatie_exemplu/log/
+http://127.0.0.1:8000/aplicatie_exemplu/log/?ultimele=3
+http://127.0.0.1:8000/aplicatie_exemplu/log/?ultimele=abc
+http://127.0.0.1:8000/aplicatie_exemplu/log/?ultimele=500
+http://127.0.0.1:8000/aplicatie_exemplu/log/?accesari=nr
+http://127.0.0.1:8000/aplicatie_exemplu/log/?accesari=detalii
+http://127.0.0.1:8000/aplicatie_exemplu/log/?iduri=2,3&iduri=5&iduri=4,2,1
+http://127.0.0.1:8000/aplicatie_exemplu/log/?iduri=2,3&iduri=5&iduri=4,2,1&dubluri=true
+http://127.0.0.1:8000/aplicatie_exemplu/log/?tabel=tot
+http://127.0.0.1:8000/aplicatie_exemplu/log/?tabel=id,url
+http://127.0.0.1:8000/aplicatie_exemplu/accesare1
+http://127.0.0.1:8000/aplicatie_exemplu/despre/
+http://127.0.0.1:8000/aplicatie_exemplu/istoric/
+http://127.0.0.1:8000/aplicatie_exemplu/contact/        (in lucru)
+
+--- Laborator 3, Laborator 4 task admin
+http://127.0.0.1:8000/admin/
+
+--- Laborator 5 task 1 (mesaje) si task 4 (formular produs - trebuie sa fii logat cu superuserul)
+http://127.0.0.1:8000/aplicatie_exemplu/produse/
+http://127.0.0.1:8000/aplicatie_exemplu/adauga-produs/
+
+--- Laborator 6
+http://127.0.0.1:8000/aplicatie_exemplu/inregistrare/
+http://127.0.0.1:8000/aplicatie_exemplu/login/
+http://127.0.0.1:8000/aplicatie_exemplu/profil/
+backup_db.bat
+
+--- Laborator 7 task 4 (logging): fisierele debug.log, info.log, warning.log, error.log, critical.log
+http://127.0.0.1:8000/aplicatie_exemplu/produs/9999/    (ERROR)
+
+--- Laborator 8 task 1
+http://127.0.0.1:8000/aplicatie_exemplu/interzis/
+
+--- Laborator 9 task 1
+http://127.0.0.1:8000/sitemap.xml

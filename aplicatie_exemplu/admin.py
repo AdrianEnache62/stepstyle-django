@@ -3,6 +3,13 @@ from django.contrib import admin
 from django.http import HttpResponse
 from django.utils.html import format_html
 from .models import (
+    Departament,
+    TipMesaj,
+    Angajat,
+    Comanda,
+    Review,
+    Voucher,
+    ProdusFavorit,
     Categorie,
     Brand,
     ImaginePrincipala,
@@ -13,6 +20,8 @@ from .models import (
 )
 
 # --- Laborator 4, task admin, cer: 8
+# site_header = textul din antet, site_title = titlul tabului, index_title = titlul paginii principale,
+# site_url = adresa butonului "View site" (pagina principala a aplicatiei, nu a proiectului)
 admin.site.site_header = "Panou de Administrare – StepStyle Încălțăminte"
 admin.site.site_title = "Admin StepStyle"
 admin.site.index_title = "Administrare Magazin de Încălțăminte"
@@ -20,9 +29,9 @@ admin.site.site_url = "/aplicatie_exemplu/"
 # ---
 
 
-# --- Laborator 4, task admin, cer: 1, 3
+# --- Laborator 4, task admin, cer: 3
 class CategorieAdmin(admin.ModelAdmin):
-    list_display = ('nume', 'culoare', 'icon', 'descriere')
+    list_display = ('nume', 'culoare', 'icon', 'sezon', 'descriere')
     search_fields = ('nume', 'descriere')
     search_help_text = "Caută categorii după nume sau cuvinte din descriere."
 # ---
@@ -73,7 +82,7 @@ class PromotieAdmin(admin.ModelAdmin):
 
 
 class ProdusAdmin(admin.ModelAdmin):
-    # --- Laborator 4, task admin, cer: 1, 4, 5, 6
+    # --- Laborator 4, task admin, cer: 1 (ordinea coloanelor + tara_brand = caracteristica a brandului legat prin ForeignKey)
     list_display = (
         'cod_produs',
         'nume',
@@ -85,37 +94,43 @@ class ProdusAdmin(admin.ModelAdmin):
         'in_stoc',
     )
     list_select_related = ('categorie', 'brand')
+    # ---
+    # --- Laborator 4, task admin, cer: 5 (filtre laterale)
     list_filter = ('categorie', 'brand', 'gen', 'in_stoc')
     # ---
     # --- Laborator 4, task admin, cer: 3
     search_fields = ('nume', 'cod_produs')
     search_help_text = "Caută produse după nume sau codul unic al produsului (ex: NK-AM90-001)."
     # ---
+    # --- Laborator 4, task admin, cer: 4 (ordonare descrescatoare dupa pret)
     ordering = ('-pret', 'nume')
+    # ---
+    # --- Laborator 4, task admin, cer: 6 (5 randuri pe pagina)
     list_per_page = 5
+    # ---
 
-    # --- Laborator 4, task admin, cer: 7
+    # --- Laborator 4, task admin, cer: 7 (formular in 2 sectiuni; a doua e colapsabila si are doar campuri optionale)
     fieldsets = (
         ('Informații obligatorii produs', {
             'fields': (
                 ('nume', 'cod_produs'),
                 ('pret', 'gen', 'in_stoc', 'stoc'),
-                ('categorie', 'brand'),
-                ('marimi', 'materiale'),
+                'categorie',
             )
         }),
         ('Detalii opționale', {
-            'fields': ('descriere', 'taguri', 'imagine_principala', 'promotii'),
+            'fields': ('brand', 'descriere', 'taguri', 'imagine_principala', 'marimi', 'materiale', 'promotii'),
             'classes': ('collapse',),
             'description': 'Câmpuri opționale care pot fi completate ulterior.',
         }),
     )
     # ---
 
-    # --- Laborator 4, task admin, cer: 1, 2
+    # --- Laborator 4, task admin, cer: 1, 2 (coloane calculate; format_html = coloana formatata custom)
     @admin.display(description="Țară brand", ordering='brand__tara_origine')
     def tara_brand(self, obj):
-        return obj.brand.tara_origine
+        # brandul este optional (poate fi NULL)
+        return obj.brand.tara_origine if obj.brand else "-"
 
     @admin.display(description="Preț", ordering='pret')
     def pret_formatat(self, obj):
@@ -138,7 +153,7 @@ class ProdusAdmin(admin.ModelAdmin):
                 p.nume,
                 p.pret,
                 p.categorie.nume,
-                p.brand.nume,
+                p.brand.nume if p.brand else '',
                 p.get_gen_display(),
                 'Da' if p.in_stoc else 'Nu',
             ])
@@ -146,11 +161,12 @@ class ProdusAdmin(admin.ModelAdmin):
 
     @admin.action(description="Marchează produsele selectate ca epuizate (în stoc = Nu)")
     def marcheaza_epuizat(self, request, queryset):
-        queryset.update(in_stoc=False)
+        nr = queryset.update(in_stoc=False)
+        self.message_user(request, f"{nr} produse au fost marcate ca epuizate.")
     # ---
 
 
-# --- Laborator 3, task 2, cer: 1
+# --- Laborator 3, task 2 (inregistrarea modelelor in aplicatia admin)
 admin.site.register(Categorie, CategorieAdmin)
 admin.site.register(Brand, BrandAdmin)
 admin.site.register(ImaginePrincipala, ImaginePrincipalaAdmin)
@@ -158,4 +174,14 @@ admin.site.register(Marime, MarimeAdmin)
 admin.site.register(Material, MaterialAdmin)
 admin.site.register(Promotie, PromotieAdmin)
 admin.site.register(Produs, ProdusAdmin)
+# ---
+
+# --- Laborator 6, task 2, cer: 2
+admin.site.register(Departament)
+admin.site.register(TipMesaj)
+admin.site.register(Angajat)
+admin.site.register(Comanda)
+admin.site.register(Review)
+admin.site.register(Voucher)
+admin.site.register(ProdusFavorit)
 # ---

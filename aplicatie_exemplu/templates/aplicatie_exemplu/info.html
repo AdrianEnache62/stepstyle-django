@@ -1,10 +1,12 @@
 {% extends "aplicatie_exemplu/baza.html" %}
 
+{% comment %} --- Laborator 1, cer: 2 (titlul tabului) {% endcomment %}
 {% block title %}Informații despre server{% endblock %}
 
 {% block content %}
-    {% comment %} --- Laborator 1, cer: 2, 10 {% endcomment %}
-    <h2>Informații despre server</h2>
+    {% comment %} --- Laborator 1, cer: 2 (heading de nivel 1) {% endcomment %}
+    <h1>Informații despre server</h1>
+    {% comment %} --- Laborator 1, cer: 3, 10 (sectiunea "Data și ora", generata de Accesare.calculeaza_data) {% endcomment %}
     {{ sectiune_data|safe }}
     {% comment %} --- {% endcomment %}
 {% endblock %}

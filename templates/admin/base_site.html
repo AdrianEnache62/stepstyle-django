@@ -1,7 +1,7 @@
 {% extends "admin/base.html" %}
 {% load static %}
 
-{% comment %} --- Laborator 4, task Admin, cer: 2 {% endcomment %}
+{% comment %} --- Laborator 4, task admin, cer: 9 (culori, sigla in header, rand selectat, breadcrumbs) {% endcomment %}
 {% block extrahead %}
 {{ block.super }}
 <style>
@@ -25,6 +25,9 @@
     }
 </style>
 {% endblock %}
+
+{% comment %} --- Laborator 4, task admin, cer: 8 (titlul tabului; site_title este setat in admin.py) {% endcomment %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
 
 {% block branding %}
 <div id="site-name">

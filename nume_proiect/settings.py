@@ -42,7 +42,7 @@ INSTALLED_APPS = [
     # --- Laborator 1, cer: 1
     'aplicatie_exemplu',
     # ---
-    # --- Laborator 9, task 1, cer: 1
+    # --- Laborator 9, task 1
     'django.contrib.sitemaps',
     # ---
 ]
@@ -72,7 +72,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                # --- Laborator 2, task 2, cer: 6
+                # --- Laborator 2, task 2, cer: 5
                 'aplicatie_exemplu.ctx_processors.date_firma',
                 # ---
                 # --- Laborator 4, task QuerySets, cer: 8
@@ -155,7 +155,7 @@ MAILERS = {
     },
 }
 
-# --- Laborator 2, task 2, cer: 6
+# --- Laborator 2, task 2, cer: 5
 DATE_FIRMA = {
     'nume': 'StepStyle Încălțăminte S.R.L.',
     'an_infiintare': 2021,
@@ -172,7 +172,7 @@ PROD_PER_PAG = 5
 K_PRODUSE_SIMILARE = 3
 # ---
 
-# --- Laborator 5, task 1, cer: 1, 2
+# --- Laborator 5, task 1 (framework-ul de mesaje: afisam si nivelul DEBUG; clase CSS proprii pentru fiecare tip)
 MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
 MESSAGE_LEVEL = message_constants.DEBUG
 
@@ -185,24 +185,28 @@ MESSAGE_TAGS = {
 }
 # ---
 
-# --- Laborator 6, task Task, cer: 2
+# --- Laborator 6, task 2, cer: 2
 AUTH_USER_MODEL = 'aplicatie_exemplu.CustomUser'
 # ---
 
-# --- Laborator 7, task 4, cer: 1, 2
+# --- Laborator 7, task 3 (administratorii site-ului, pentru mail_admins)
 # Backend-ul de e-mail este configurat sus prin MAILERS (Django 6.1)
 ADMINS = [
     ('Admin Magazin', 'admin@magazin-incaltaminte.ro'),
 ]
 SERVER_EMAIL = 'server@magazin-incaltaminte.ro'
 EMAIL_SUBJECT_PREFIX = '[Magazin Încălțăminte] '
+# ---
 
+# --- Laborator 7, task 4
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
+    # formatters: cum arata un mesaj de log
     'formatters': {
+        # formatul verbose din curs + numele functiei, numarul liniei si id-ul procesului
         'verbose': {
-            'format': '{levelname} {asctime} {module} {message}',
+            'format': '{levelname} {asctime} {module} {funcName} linia:{lineno} proces:{process} {message}',
             'style': '{',
         },
         'simple': {
@@ -210,30 +214,82 @@ LOGGING = {
             'style': '{',
         },
     },
+    # filters: fiecare filtru lasa sa treaca doar mesajele de un singur nivel
+    'filters': {
+        'doar_debug': {'()': 'aplicatie_exemplu.filtre_log.FiltruNivel', 'nivel': 'DEBUG'},
+        'doar_info': {'()': 'aplicatie_exemplu.filtre_log.FiltruNivel', 'nivel': 'INFO'},
+        'doar_warning': {'()': 'aplicatie_exemplu.filtre_log.FiltruNivel', 'nivel': 'WARNING'},
+        'doar_error': {'()': 'aplicatie_exemplu.filtre_log.FiltruNivel', 'nivel': 'ERROR'},
+        'doar_critical': {'()': 'aplicatie_exemplu.filtre_log.FiltruNivel', 'nivel': 'CRITICAL'},
+    },
+    # handlers: unde ajung mesajele (consola sau fisier)
     'handlers': {
+        # in consola: WARNING, ERROR si CRITICAL (level = nivelul minim), in formatul simple
         'console': {
-            'level': 'DEBUG',
+            'level': 'WARNING',
             'class': 'logging.StreamHandler',
-            'formatter': 'verbose',
-        },
-        'file': {
-            'level': 'ERROR',
-            'class': 'logging.FileHandler',
-            'filename': 'errors.log',
             'formatter': 'simple',
         },
-    },
-    'loggers': {
-        'django': {
-            'handlers': ['console', 'file'],
-            'level': 'INFO',
-            'propagate': True,
-        },
-        'aplicatie_exemplu': {
-            'handlers': ['console', 'file'],
+        # cate un fisier pentru fiecare nivel, in formatul verbose
+        'fisier_debug': {
             'level': 'DEBUG',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'debug.log',
+            'formatter': 'verbose',
+            'filters': ['doar_debug'],
+            'encoding': 'utf-8',
+        },
+        'fisier_info': {
+            'level': 'INFO',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'info.log',
+            'formatter': 'verbose',
+            'filters': ['doar_info'],
+            'encoding': 'utf-8',
+        },
+        'fisier_warning': {
+            'level': 'WARNING',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'warning.log',
+            'formatter': 'verbose',
+            'filters': ['doar_warning'],
+            'encoding': 'utf-8',
+        },
+        'fisier_error': {
+            'level': 'ERROR',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'error.log',
+            'formatter': 'verbose',
+            'filters': ['doar_error'],
+            'encoding': 'utf-8',
+        },
+        'fisier_critical': {
+            'level': 'CRITICAL',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'critical.log',
+            'formatter': 'verbose',
+            'filters': ['doar_critical'],
+            'encoding': 'utf-8',
+        },
+    },
+    # loggers: logger-ul aplicatiei noastre, folosit in views.py prin logging.getLogger('aplicatie_exemplu')
+    'loggers': {
+        'aplicatie_exemplu': {
+            'handlers': [
+                'console',
+                'fisier_debug',
+                'fisier_info',
+                'fisier_warning',
+                'fisier_error',
+                'fisier_critical',
+            ],
+            'level': 'DEBUG',       # logger-ul accepta toate cele 5 nivele
             'propagate': False,
         },
     },
 }
+# ---
+
+# --- Laborator 8, task 1, cer: 4
+N_MAX_403 = 3
 # ---

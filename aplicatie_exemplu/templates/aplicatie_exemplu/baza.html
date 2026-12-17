@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
-    {% comment %} --- Laborator 5, task 1, cer: 2 {% endcomment %}
+    {% comment %} --- Laborator 5, task 1 (stil CSS propriu pentru fiecare dintre cele 5 tipuri de mesaje) {% endcomment %}
     <style>
         .messages-container {
             list-style: none;
@@ -50,13 +50,13 @@
     {% comment %} --- {% endcomment %}
     <meta charset="UTF-8">
     <title>{% block title %}Magazin de Încălțăminte{% endblock %}</title>
-    {% comment %} --- Laborator 2, task 2, cer: 5 {% endcomment %}
+    {% comment %} --- Laborator 2, task 2, cer: 4 {% endcomment %}
     <link rel="stylesheet" href="{% static 'css/nav.css' %}">
     {% comment %} --- {% endcomment %}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-    {% comment %} --- Laborator 2, task 2, cer: 2, 4 {% endcomment %}
+    {% comment %} --- Laborator 2, task 2, cer: 1 (header), 3 (meniu cu submeniuri, linkuri cu {% url %}) {% endcomment %}
     <header>
     <h1>Magazin de Încălțăminte</h1>
     <nav class="meniu">
@@ -80,6 +80,7 @@
                 {% url 'index' as acasa %}
                 <a href="{{ acasa }}">Acasă</a>
                 <ul class="submeniu">
+                    {% comment %} submeniu cu linkuri catre sectiuni ale paginii principale {% endcomment %}
                     <li><a href="{{ acasa }}#welcome">Bine ați venit</a></li>
                     <li><a href="{{ acasa }}#promotii">Promoții curente</a></li>
                     <li><a href="{{ acasa }}#orar">Orar și program</a></li>
@@ -101,6 +102,8 @@
                 </ul>
             </li>
             <li><a href="{% url 'cos_virtual' %}">Coș virtual</a></li>
+            {% comment %} --- Laborator 2, task 2, cer: 9 (pagina neimplementata -> in_lucru.html) {% endcomment %}
+            <li><a href="{% url 'contact' %}">Contact</a></li>
             <li>
                 <a href="{% url 'info' %}">Server</a>
                 <ul class="submeniu">
@@ -108,7 +111,7 @@
                     <li><a href="{% url 'log' %}">Log</a></li>
                 </ul>
             </li>
-            {% comment %} --- Laborator 6, task Task, cer: 4 {% endcomment %}
+            {% comment %} --- Laborator 6, task 2, cer: 4 {% endcomment %}
             {% if user.is_authenticated %}
                 <li><a href="{% url 'profil' %}">Profil ({{ user.username }})</a></li>
                 <li><a href="{% url 'logout' %}">Logout</a></li>
@@ -122,9 +125,9 @@
     </header>
     {% comment %} --- {% endcomment %}
 
-    {% comment %} --- Laborator 2, task 2, cer: 2 {% endcomment %}
+    {% comment %} --- Laborator 2, task 2, cer: 1 (main) {% endcomment %}
     <main>
-        {% comment %} --- Laborator 5, task 1, cer: 1 {% endcomment %}
+        {% comment %} --- Laborator 5, task 1 (afisarea mesajelor; message.tags = clasa CSS din MESSAGE_TAGS) {% endcomment %}
         {% if messages %}
             <ul class="messages-container">
                 {% for message in messages %}
@@ -138,7 +141,7 @@
     </main>
     {% comment %} --- {% endcomment %}
 
-    {% comment %} --- Laborator 2, task 2, cer: 2, 6 {% endcomment %}
+    {% comment %} --- Laborator 2, task 2, cer: 1 (footer), 5 (IP din middleware + date firma din context processor) {% endcomment %}
     <footer>
         <p><strong>{{ firma.nume }}</strong> (înființată în {{ firma.an_infiintare }}) | CUI: {{ firma.cui }}</p>
         <p>Adresă: {{ firma.adresa }} | Telefon: {{ firma.telefon }} | Email: {{ firma.email }}</p>

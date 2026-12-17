@@ -11,7 +11,7 @@
             {% if produs.imagine_principala and produs.imagine_principala.imagine %}
                 <img src="{{ produs.imagine_principala.imagine.url }}" alt="{{ produs.imagine_principala.alt_text }}" style="width: 100%; border-radius: 10px;">
             {% else %}
-                <img src="{% static 'aplicatie_exemplu/imagini/imagine_indisponibila.png' %}" alt="Imagine indisponibilă" style="width: 100%; border-radius: 10px;">
+                <img src="{% static 'imagini/imagine_indisponibila.png' %}" alt="Imagine indisponibilă" style="width: 100%; border-radius: 10px;">
             {% endif %}
         </div>
 
@@ -65,7 +65,7 @@
                     {% if sim.imagine_principala and sim.imagine_principala.imagine %}
                         <img src="{{ sim.imagine_principala.imagine.url }}" alt="{{ sim.nume }}" style="width: 100%; height: 140px; object-fit: cover; border-radius: 6px;">
                     {% else %}
-                        <img src="{% static 'aplicatie_exemplu/imagini/imagine_indisponibila.png' %}" alt="Imagine indisponibilă" style="width: 100%; height: 140px; object-fit: cover; border-radius: 6px;">
+                        <img src="{% static 'imagini/imagine_indisponibila.png' %}" alt="Imagine indisponibilă" style="width: 100%; height: 140px; object-fit: cover; border-radius: 6px;">
                     {% endif %}
                     <h4 style="margin: 8px 0 4px;">{{ sim.nume }}</h4>
                     <p style="margin: 0; font-weight: bold;">{{ sim.pret }} RON</p>

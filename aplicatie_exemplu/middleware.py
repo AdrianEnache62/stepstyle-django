@@ -1,4 +1,5 @@
 # --- Laborator 1, cer: 8
+# --- Laborator 2, task 2, cer: 5 (IP-ul afisat in footer)
 def get_ip(request):
     req_headers = request.META
     str_lista_ip = request.META.get('HTTP_X_FORWARDED_FOR')
@@ -12,6 +13,7 @@ class IpMiddleware:
         self.get_response = get_response
         
     def __call__(self, request):
+        # setam IP-ul ca proprietate a cererii; il folosesc view-urile si template-urile
         request.ip_client = get_ip(request)
         response = self.get_response(request)
         return response

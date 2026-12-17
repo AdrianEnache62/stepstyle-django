@@ -3,20 +3,68 @@
 {% block title %}Log accesări - Magazin de Încălțăminte{% endblock %}
 
 {% block content %}
-    {% comment %} --- Laborator 2, task 1, cer: 6, 7 {% endcomment %}
+    {% comment %} --- Laborator 2, task 1, cer: 1, 2, 3, 4, 5 {% endcomment %}
     <section id="log-accesari">
         <h2>Jurnal accesări server (Log)</h2>
-        <p>Număr total de accesări înregistrate: <strong>{{ accesari|length }}</strong></p>
 
-        {% if accesari %}
-            <ul>
-                {% for acc in accesari %}
-                    <li>{{ acc }}</li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p>Nu există accesări înregistrate momentan.</p>
+        {% if arata_nr %}
+            <section>
+                <h3>Număr de accesări</h3>
+                <p>Accesări de când a pornit serverul: <strong>{{ nr_total }}</strong></p>
+            </section>
         {% endif %}
+
+        <section>
+            <h3>Parametri</h3>
+            <p>Această cerere a primit <strong>{{ parametri_primiti|length }}</strong> parametri{% if parametri_primiti %}: {{ parametri_primiti|join:", " }}{% endif %}.</p>
+        </section>
+
+        {% if arata_detalii %}
+            <section>
+                <h3>Detalii accesări</h3>
+                <ul>
+                    {% for acc in accesari %}
+                        <li>Accesarea {{ acc.id }}: {{ acc.data|date:"d.m.Y H:i:s" }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        <section>
+            <h3>Accesări</h3>
+            {% if accesari %}
+                {% if randuri %}
+                    <table border="1" cellpadding="6">
+                        <tr>
+                            {% for coloana in coloane %}<th>{{ coloana }}</th>{% endfor %}
+                        </tr>
+                        {% for rand in randuri %}
+                            <tr>
+                                {% for valoare in rand %}<td>{{ valoare }}</td>{% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </table>
+                {% else %}
+                    <ul>
+                        {% for acc in accesari %}
+                            <li><a href="{% url 'accesare' id=acc.id %}">Accesarea {{ acc.id }}</a>: {{ acc.string_url }} ({{ acc.data|date:"d.m.Y H:i:s" }}, IP {{ acc.ip_client }})</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            {% else %}
+                <p>Nu există accesări de afișat.</p>
+            {% endif %}
+        </section>
+
+        <section>
+            <h3>Statistici pagini</h3>
+            <p>Cea mai accesată pagină: <strong>{{ cea_mai_accesata.0 }}</strong> ({{ cea_mai_accesata.1 }} accesări)</p>
+            <p>Cea mai puțin accesată pagină: <strong>{{ cea_mai_putin.0 }}</strong> ({{ cea_mai_putin.1 }} accesări)</p>
+        </section>
+
+        {% for eroare in erori %}
+            <p style="color: red;"><strong>{{ eroare }}</strong></p>
+        {% endfor %}
     </section>
     {% comment %} --- {% endcomment %}
 {% endblock %}

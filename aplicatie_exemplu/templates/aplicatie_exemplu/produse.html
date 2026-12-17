@@ -116,7 +116,7 @@
                     {% if prod.imagine_principala and prod.imagine_principala.imagine %}
                         <img src="{{ prod.imagine_principala.imagine.url }}" alt="{{ prod.imagine_principala.alt_text }}" style="width: 100%; height: 180px; object-fit: cover; border-radius: 6px;">
                     {% else %}
-                        <img src="{% static 'aplicatie_exemplu/imagini/imagine_indisponibila.png' %}" alt="Imagine indisponibilă" style="width: 100%; height: 180px; object-fit: cover; border-radius: 6px;">
+                        <img src="{% static 'imagini/imagine_indisponibila.png' %}" alt="Imagine indisponibilă" style="width: 100%; height: 180px; object-fit: cover; border-radius: 6px;">
                     {% endif %}
 
                     <h3 style="margin: 10px 0 6px;">

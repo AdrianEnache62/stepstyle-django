@@ -3,15 +3,32 @@
 {% block title %}403 - Acces interzis{% endblock %}
 
 {% block content %}
-    {% comment %} --- Laborator 8, task 1, cer: 1, 2 {% endcomment %}
+    {% comment %} --- Laborator 8, task 1 {% endcomment %}
     <section style="max-width: 700px; margin: 30px auto; padding: 24px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; text-align: center;">
-        <h2 style="color: #991b1b;">403 Forbidden — Acces interzis</h2>
-        <p style="font-size: 1.05rem; margin-top: 10px;">
-            Ne pare rău{% if user.is_authenticated %}, <strong>{{ user.username }}</strong>{% endif %}, dar nu ai permisiunea necesară pentru a accesa această resursă.
-        </p>
-        {% if mesaj_eroare %}
-            <p style="color: #7f1d1d; font-weight: 600;">{{ mesaj_eroare }}</p>
+
+        {% comment %} --- Laborator 8, task 1, cer: 2 (daca titlu e vid se afiseaza "Eroare 403") {% endcomment %}
+        <h1 style="color: #991b1b;">{{ titlu|default:"Eroare 403" }}</h1>
+
+        {% comment %} --- Laborator 8, task 1, cer: 1 {% endcomment %}
+        {% if user.is_authenticated %}
+            <p>Salut {{ user.username }}</p>
+        {% else %}
+            <p>Salut preastimate anonim</p>
         {% endif %}
+
+        <p style="font-size: 1.05rem; margin-top: 10px;">Nu este permis accesul la resursa curentă.</p>
+
+        {% comment %} --- Laborator 8, task 1, cer: 3 {% endcomment %}
+        {% if mesaj_personalizat %}
+            <p style="color: #7f1d1d; font-weight: 600;">{{ mesaj_personalizat }}</p>
+        {% endif %}
+
+        {% comment %} --- Laborator 8, task 1, cer: 4, 5 {% endcomment %}
+        <p>Ai ajuns pe o pagină 403 de {{ nr_403 }} ori în sesiunea curentă.</p>
+        {% if nr_403 > n_max_403 %}
+            <p style="color: red; font-weight: bold;">Atenție! Ai depășit numărul maxim de {{ n_max_403 }} accesări interzise.</p>
+        {% endif %}
+
         <p style="margin-top: 18px;">
             <a href="{% url 'index' %}">Înapoi la pagina principală</a>
         </p>

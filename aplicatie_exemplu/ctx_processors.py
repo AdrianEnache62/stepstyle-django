@@ -1,6 +1,6 @@
 from django.conf import settings
 
-# --- Laborator 2, task 2, cer: 6
+# --- Laborator 2, task 2, cer: 5
 def date_firma(request):
     return {
         'firma': settings.DATE_FIRMA,

@@ -148,7 +148,7 @@ class FiltruProduseForm(forms.Form):
 # ---
 
 
-# --- Laborator 5, task 4, cer: 7, 8
+# --- Laborator 5, task 4, cer: 7, 8 (functii de validare definite extern, date prin parametrul validators)
 def valideaza_fara_caractere_interzise(value):
     """Validator extern 1 (folosit pe două câmpuri: nume și descriere)."""
     if value and any(ch in value for ch in ('@', '#', '$', '%', '^')):
@@ -164,7 +164,25 @@ def valideaza_lungime_minima_3(value):
 
 # --- Laborator 5, task 4, cer: 1, 2, 3, 4, 8, 9
 class ProdusModelForm(forms.ModelForm):
-    # --- Laborator 5, task 4, cer: 3
+    # --- Laborator 5, task 4, cer: 7 (ordinea din lista validators = ordinea in care se aplica functiile)
+    nume = forms.CharField(
+        max_length=100,
+        label="Denumire produs încălțăminte",
+        validators=[valideaza_lungime_minima_3, valideaza_fara_caractere_interzise],
+        error_messages={
+            'required': 'Denumirea produsului este obligatorie.',
+            'max_length': 'Denumirea produsului este prea lungă.',
+        },
+    )
+    descriere = forms.CharField(
+        required=False,
+        label="Descriere",
+        widget=forms.Textarea(attrs={'rows': 4}),
+        validators=[valideaza_fara_caractere_interzise],
+    )
+    # ---
+
+    # --- Laborator 5, task 4, cer: 3 (inputuri aditionale, care nu exista in tabel; din ele se calculeaza coloana pret)
     pret_achizitie = forms.DecimalField(
         label="Preț de achiziție de la furnizor (RON)",
         max_digits=8,
@@ -186,6 +204,7 @@ class ProdusModelForm(forms.ModelForm):
     # ---
 
     class Meta:
+        # --- Laborator 5, task 4, cer: 1, 2 (modelul + coloanele afisate; lipsesc pret, in_stoc, taguri, imagine, promotii)
         model = Produs
         fields = [
             'nume',
@@ -198,19 +217,21 @@ class ProdusModelForm(forms.ModelForm):
             'marimi',
             'materiale',
         ]
+        # --- Laborator 5, task 4, cer: 4 (etichete personalizate)
         labels = {
-            'nume': 'Denumire produs încălțăminte',
             'cod_produs': 'Cod unic SKU',
             'stoc': 'Cantitate inițială în stoc',
         }
+        # --- Laborator 5, task 4, cer: 9 (help_text)
         help_texts = {
             'cod_produs': 'Format recomandat: XX-YYYY-001 (doar litere mari, cifre și cratimă).',
             'stoc': 'Dacă stocul este 0, produsul va fi marcat automat ca epuizat.',
         }
+        # --- Laborator 5, task 4, cer: 8 (mesaje de eroare personalizate)
         error_messages = {
-            'nume': {
-                'required': 'Denumirea produsului este obligatorie.',
-                'max_length': 'Denumirea produsului este prea lungă.',
+            'categorie': {
+                'required': 'Alegeți categoria produsului.',
+                'invalid_choice': 'Categoria aleasă nu există.',
             },
             'cod_produs': {
                 'required': 'Codul unic al produsului este obligatoriu.',
@@ -222,17 +243,7 @@ class ProdusModelForm(forms.ModelForm):
             },
         }
 
-    # --- Laborator 5, task 4, cer: 7
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields['nume'].validators.extend([
-            valideaza_fara_caractere_interzise,
-            valideaza_lungime_minima_3,
-        ])
-        self.fields['descriere'].validators.append(valideaza_fara_caractere_interzise)
-    # ---
-
-    # --- Laborator 5, task 4, cer: 5, 6, 8
+    # --- Laborator 5, task 4, cer: 5 (validare proprie pe camp: metode clean_<numeCamp>)
     def clean_pret_achizitie(self):
         val = self.cleaned_data.get('pret_achizitie')
         if val is not None and val <= 0:
@@ -250,7 +261,9 @@ class ProdusModelForm(forms.ModelForm):
         if not re.fullmatch(r'[A-Z0-9\-]+', cod):
             raise ValidationError("Codul produsului trebuie să conțină doar litere mari, cifre și cratimă.")
         return cod
+    # ---
 
+    # --- Laborator 5, task 4, cer: 6 (validare la nivelul intregului formular: pret_achizitie + adaos_procent)
     def clean(self):
         cleaned = super().clean()
         pret_ach = cleaned.get('pret_achizitie')
@@ -266,7 +279,7 @@ class ProdusModelForm(forms.ModelForm):
 # ---
 
 
-# --- Laborator 6, task Task, cer: 3
+# --- Laborator 6, task 2, cer: 3
 class InregistrareForm(UserCreationForm):
     # Câmpuri opționale din Profil
     data_nasterii = forms.DateField(
@@ -335,7 +348,7 @@ class InregistrareForm(UserCreationForm):
 # ---
 
 
-# --- Laborator 6, task Task, cer: 4
+# --- Laborator 6, task 2, cer: 4
 class LoginPersonalizatForm(AuthenticationForm):
     tine_ma_minte = forms.BooleanField(
         required=False,
@@ -344,7 +357,7 @@ class LoginPersonalizatForm(AuthenticationForm):
 # ---
 
 
-# --- Laborator 6, task Task, cer: 5
+# --- Laborator 6, task 2, cer: 5
 class EditareDateForm(forms.ModelForm):
     data_nasterii = forms.DateField(
         required=False,

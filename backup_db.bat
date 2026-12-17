@@ -1,31 +1,49 @@
-@echo off
-set PGPASSWORD=parola_stepstyle
-set DB_NAME=stepstyle_db
-set DB_USER=stepstyle_user
-set BACKUP_FILE=backup_inserts.sql
+@ECHO OFF
+REM --- Laborator 6, task 2, cer: 1
+REM Script batch care face backup-ul bazei de date: genereaza comenzi INSERT
+REM pentru toate tabelele proprii (cele provenite din modelele din models.py).
 
-echo Se creeaza backup-ul cu comenzi INSERT pentru tabelele aplicatiei...
+SET PATH=%PATH%;C:\Program Files\PostgreSQL\18\bin
+SET BACKUP_FILE=backup_inserts.sql
 
-pg_dump -U %DB_USER% -h localhost -p 5432 -d %DB_NAME% ^
-  --data-only --inserts ^
-  -t django.aplicatie_exemplu_categorie ^
-  -t django.aplicatie_exemplu_brand ^
-  -t django.aplicatie_exemplu_imagineprincipala ^
-  -t django.aplicatie_exemplu_marime ^
-  -t django.aplicatie_exemplu_material ^
-  -t django.aplicatie_exemplu_promotie ^
-  -t django.aplicatie_exemplu_produs ^
-  -t django.aplicatie_exemplu_produs_marimi ^
-  -t django.aplicatie_exemplu_produs_materiale ^
-  -t django.aplicatie_exemplu_produs_promotii ^
-  -t django.aplicatie_exemplu_departament ^
-  -t django.aplicatie_exemplu_tipmesaj ^
-  -t django.aplicatie_exemplu_tipmesaj_departamente ^
-  -f %BACKUP_FILE%
+REM stergem backup-ul vechi, pentru ca mai jos adaugam la fisier cu >>
+IF EXIST %BACKUP_FILE% DEL %BACKUP_FILE%
 
-if %errorlevel% equ 0 (
-    echo Backup creat cu succes in %BACKUP_FILE%!
-) else (
-    echo Eroare la crearea backup-ului. Verifica daca pg_dump este in PATH.
-)
-pause
+REM parola userului bazei de date, ca sa nu mai fie ceruta la fiecare tabel
+SET PGPASSWORD=parola_stepstyle
+
+ECHO Realizam procesarea tabelelor
+
+REM Ordinea conteaza la restaurare: intai tabelele de care depind celelalte (chei straine).
+REM Numele unui tabel = numele aplicatiei + "_" + numele modelului.
+(FOR %%t IN (
+    "aplicatie_exemplu_categorie"
+    "aplicatie_exemplu_brand"
+    "aplicatie_exemplu_imagineprincipala"
+    "aplicatie_exemplu_marime"
+    "aplicatie_exemplu_material"
+    "aplicatie_exemplu_promotie"
+    "aplicatie_exemplu_produs"
+    "aplicatie_exemplu_produs_marimi"
+    "aplicatie_exemplu_produs_materiale"
+    "aplicatie_exemplu_produs_promotii"
+    "aplicatie_exemplu_customuser"
+    "aplicatie_exemplu_profil"
+    "aplicatie_exemplu_departament"
+    "aplicatie_exemplu_angajat"
+    "aplicatie_exemplu_tipmesaj"
+    "aplicatie_exemplu_tipmesaj_departamente"
+    "aplicatie_exemplu_comanda"
+    "aplicatie_exemplu_produscomanda"
+    "aplicatie_exemplu_review"
+    "aplicatie_exemplu_voucher"
+    "aplicatie_exemplu_produsfavorit"
+) DO (
+    ECHO Tabelul %%t
+    pg_dump --column-inserts --data-only --inserts -h localhost -U stepstyle_user -p 5432 --schema django -d stepstyle_db -t %%t >> %BACKUP_FILE%
+))
+
+SET PGPASSWORD=
+
+ECHO Backup creat in %BACKUP_FILE%
+REM ---
